@@ -12,7 +12,7 @@ import java.util.Map;
 public class MyBatisCodeGenerator {
 
     //需要生成的表名
-    private static final String[] TABLE_NAMES = {"user"};
+    private static final String[] TABLE_NAMES = {"user_role"};
 
     public static void main(String[] args){
 
@@ -51,7 +51,7 @@ public class MyBatisCodeGenerator {
         globalConfig.getStrategyConfig()
                 .setGenerateTable(TABLE_NAMES)
                 // 设置逻辑删除的默认字段名称
-                .setLogicDeleteColumn("isDelete");
+                .setLogicDeleteColumn("is_delete");
 
         // 设置生成 entity 并启用 Lombok
         globalConfig.enableEntity()
