@@ -1,7 +1,6 @@
 import axios from 'axios';
 import type {
   AxiosInstance,
-  AxiosRequestConfig,
   AxiosResponse,
   InternalAxiosRequestConfig
 } from 'axios';
@@ -13,13 +12,6 @@ export interface ApiResponse<T = any> {
   message: string
   data: T
   timestamp: number
-}
-
-// 定义错误类型
-export interface ApiError {
-  code: number
-  message: string
-  details?: any
 }
 
 // 数据格式类型
@@ -77,8 +69,6 @@ class HttpClient {
             config.data = formData
           }
         }
-
-        console.log(`🚀 发送请求: ${config.method?.toUpperCase()} ${config.url}`)
         return config
       },
       (error: any) => {
@@ -91,11 +81,18 @@ class HttpClient {
     this.instance.interceptors.response.use(
       (response: AxiosResponse) => {
         const responseData = response.data
-
-        if (responseData && typeof responseData === 'object' && responseData.code === 0) {
-          return responseData.data
+        if (responseData && typeof responseData === 'object') {
+          if (responseData.code !== undefined) {
+            if (responseData.code === 0) {
+              return responseData
+            } else {
+              const error = new Error(responseData.message || '请求失败') as any
+              error.code = responseData.code
+              throw error
+            }
+          }
+          return responseData
         }
-
         return responseData
       },
       (error: any) => {
@@ -104,6 +101,7 @@ class HttpClient {
         if (error.response) {
           const { status, data } = error.response
 
+          // 处理 HTTP 错误
           switch (status) {
             case 401:
               this.handleUnauthorized()
@@ -120,12 +118,13 @@ class HttpClient {
             default:
               this.handleOtherError(status, data)
           }
+          // 如果后端返回了错误信息，使用后端的信息
+          if (data && typeof data === 'object' && data.message) {
+            error.message = data.message
+            error.code = data.code
+          }
         } else if (error.request) {
-          // 网络错误
           this.handleNetworkError()
-        } else {
-          // 其他错误
-          this.handleUnknownError(error.message)
         }
 
         return Promise.reject(error)
@@ -141,7 +140,6 @@ class HttpClient {
   // 错误处理方法
   private handleUnauthorized(): void {
     console.warn('⛔ 未授权，请重新登录')
-    // 清除token并跳转到登录页
     localStorage.removeItem('token')
     sessionStorage.removeItem('token')
     window.location.href = '/login'
