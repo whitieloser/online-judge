@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed, h, ref} from 'vue';
-import { HomeOutlined,BarsOutlined, ProjectOutlined, DatabaseOutlined, AppstoreOutlined } from '@ant-design/icons-vue';
+import { HomeOutlined,BarsOutlined, ProjectOutlined, DatabaseOutlined, AppstoreOutlined,UserOutlined,LogoutOutlined } from '@ant-design/icons-vue';
 import type { MenuProps } from 'ant-design-vue';
 import { useRouter } from 'vue-router';
 import {useLayoutsStore} from "@/stores/LayoutsState.ts";
@@ -63,10 +63,14 @@ const loginOrRegister = (type: string) =>{
   router.push({ name: type });
 }
 
-const logout = () =>{
-  userStore.clearUser();
-  router.push('/login');
-}
+const handleMenuClick: MenuProps['onClick'] = e => {
+  if (e.key === 'logout') {
+    userStore.clearUser();
+    router.push('/login');
+  }else {
+    router.push('personal')
+  }
+};
 </script>
 <template>
   <div class="mx-auto w-[1080px] flex">
@@ -81,7 +85,24 @@ const logout = () =>{
         <a @click="loginOrRegister('login')">登录</a> ｜ <a @click="loginOrRegister('register')">注册</a>
       </a-col>
       <a-col v-else :span="4">
-        <a @click="logout">退出登录</a>
+        <a-dropdown :trigger="['click']" >
+          <template #overlay>
+            <a-menu @click="handleMenuClick">
+              <a-menu-item key="1">
+                <UserOutlined />
+                个人中心
+              </a-menu-item>
+              <a-menu-item key="logout">
+                <LogoutOutlined />
+                退出登录
+              </a-menu-item>
+            </a-menu>
+          </template>
+          <a-avatar :size="50"
+            src="https://creative-3605.oss-cn-hangzhou.aliyuncs.com/creative-online-judge-prod/user/11801697558994_.pic.jpg!user_avatar"
+          />
+
+        </a-dropdown>
       </a-col>
   </div>
 </template>

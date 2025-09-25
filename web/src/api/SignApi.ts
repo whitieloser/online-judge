@@ -1,4 +1,6 @@
-import type {Id, LoginParams, RegisterParams, UserVO} from "@/api/Sign.ts";
+import type {LoginParams, RegisterParams} from "@/api/Sign.ts";
+import type {Id} from "@/api/Common.ts";
+import type {UserVO} from "@/api/User.ts";
 import httpClient from '@/api/client.ts'
 
 export const SinApi ={

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
-import type { UserVO } from '@/api/Sign'
+import type { UserVO } from '@/api/User.ts'
 import { ref } from 'vue'
+import {UserApi} from "@/api/UserApi.ts";
 
 export const useUserInfoStore = defineStore('userInfo', () => {
   const currentUser = ref<UserVO | null>(null)
@@ -13,10 +14,6 @@ export const useUserInfoStore = defineStore('userInfo', () => {
   // 清除用户信息
   function clearUser() {
     currentUser.value = null
-  }
-
-  const getUserInfo = () => {
-    return currentUser.value
   }
 
   // 检查是否为管理员

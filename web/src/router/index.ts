@@ -34,6 +34,11 @@ const router = createRouter({
       component: () => import('../views/pages/RankPage.vue'),
     },
     {
+      path: '/personal',
+      name: 'personalCenter',
+      component: () => import('../views/pages/user/CenterPage.vue'),
+    },
+    {
       path: '/admin/center',
       name: 'adminCenter',
       component: () => import('../views/admin/CenterPage.vue'),
