@@ -1,5 +1,5 @@
 export interface UserVO{
-  id: number;
+  id: string;
   account: string;
   role: string;
   gender: number;
@@ -10,4 +10,12 @@ export interface UserVO{
   submit: number;
   createTime: string;
   updateTime: string;
+}
+
+export interface UpdateUserLoginParams{
+  userId: string;
+  gender: number;
+  name: string;
+  profile: string | null;
+  email: string | null;
 }

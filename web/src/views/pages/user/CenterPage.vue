@@ -41,7 +41,13 @@ const formatDate = (dateString?: string) => {
   return `${y}-${m}-${d}`
 }
 
-const goEdit = () => router.push('/user/edit')
+const goEdit = () => {
+  if (userInfoStore.currentUser?.id) {
+    router.push(`/user/edit/${userInfoStore.currentUser.id}`)
+  } else {
+    message.error('用户信息异常，无法编辑')
+  }
+}
 
 const ensureLoginOrRedirect = async () => {
   if (!userInfoStore.currentUser) {
@@ -55,7 +61,16 @@ const ensureLoginOrRedirect = async () => {
 onMounted(async () => {
   const ok = await ensureLoginOrRedirect()
   if (!ok) return
-  userInfo.value = userInfoStore.currentUser
+  if (userInfoStore.currentUser?.id) {
+    try {
+      await userInfoStore.getUserInfo(userInfoStore.currentUser.id)
+      userInfo.value = userInfoStore.currentUser
+    } catch (error) {
+      userInfo.value = userInfoStore.currentUser
+    }
+  } else {
+    userInfo.value = userInfoStore.currentUser
+  }
 })
 </script>
 
