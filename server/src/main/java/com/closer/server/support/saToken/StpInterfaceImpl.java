@@ -1,7 +1,7 @@
 package com.closer.server.support.saToken;
 
 import cn.dev33.satoken.stp.StpInterface;
-import com.closer.server.mapper.UserMapper;
+import com.closer.server.mapper.user.UserMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
