@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useUserInfoStore } from '@/stores/UserInfo.ts'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -47,12 +48,23 @@ const router = createRouter({
       path: '/admin/center',
       name: 'adminCenter',
       component: () => import('../views/admin/CenterPage.vue'),
+      meta: { requiresAdmin: true },
     },
     {
       path: '/admin/user',
       name: 'UserManage',
-      component: () => import('../views/admin/UsersPage.vue'),
+      component: () => import('../views/admin/user/UserManage.vue'),
+      meta: { requiresAdmin: true },
     },
   ],
+})
+
+router.beforeEach((to, from, next) => {
+  const userStore = useUserInfoStore()
+  if (to.meta?.requiresAdmin && !userStore.isAdmin()) {
+    next({ name: 'home' })
+    return
+  }
+  next()
 })
 export default router

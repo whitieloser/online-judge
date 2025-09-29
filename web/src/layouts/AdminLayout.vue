@@ -1,49 +1,34 @@
 <script setup lang="ts">
-import type { CSSProperties } from 'vue';
-const headerStyle: CSSProperties = {
-  textAlign: 'center',
-  color: '#fff',
-  height: 64,
-  paddingInline: 50,
-  lineHeight: '64px',
-  backgroundColor: '#7dbcea',
-};
-
-const contentStyle: CSSProperties = {
-  textAlign: 'center',
-  minHeight: 120,
-  lineHeight: '120px',
-  color: '#fff',
-  backgroundColor: '#108ee9',
-};
-
-const siderStyle: CSSProperties = {
-  textAlign: 'center',
-  lineHeight: '120px',
-  color: '#fff',
-  backgroundColor: '#3ba0e9',
-};
-
-const footerStyle: CSSProperties = {
-  textAlign: 'center',
-  color: '#fff',
-  backgroundColor: '#7dbcea',
-};
+import { ref } from 'vue';
+const collapsed = ref<boolean>(false);
+import LeftMenu from '../components/LeftMenu.vue'
+import AdminHeader from '../components/AdminHeader.vue'
 </script>
 
 <template>
-  <a-layout>
-    <a-layout-sider :style="siderStyle">Sider</a-layout-sider>
-    <a-layout>
-      <a-layout-header :style="headerStyle">Header</a-layout-header>
-      <a-layout-content :style="contentStyle">
-        <router-view/>
-      </a-layout-content>
-      <a-layout-footer :style="footerStyle">Footer</a-layout-footer>
+  <div class="w-full min-h-screen bg-white">
+    <a-layout class="mx-auto min-h-screen flex flex-col">
+      <a-layout-sider v-model:collapsed="collapsed" :trigger="null" collapsible :style="{ backgroundColor: '#ffffff'}">
+        <div class=" flex items-center ml-4" >
+          <img src="/src/assets/imgs/logo.png" alt="网站图标" class="w-14 h-14 mr-2">
+          <h1 class="h-14 text-base  pt-6" v-show="!collapsed">HZIEE OJ</h1>
+        </div>
+        <LeftMenu />
+      </a-layout-sider>
+      <a-layout>
+        <a-layout-header style="background: #fff; padding: 0">
+          <AdminHeader :collapsed="collapsed" @toggle-collapsed="collapsed = !collapsed" />
+        </a-layout-header>
+        <a-layout-content
+          :style="{ margin: '24px 16px', padding: '24px', background: '#fff', minHeight: '280px' }"
+        >
+         <router-view />
+        </a-layout-content>
+      </a-layout>
     </a-layout>
-  </a-layout>
-
+  </div>
 </template>
 <style scoped>
+
 
 </style>

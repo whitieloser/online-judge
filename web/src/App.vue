@@ -15,7 +15,6 @@ const { state } = storeToRefs(layoutStore);
   </div>
   <div v-else>
     <AdminLayout />
-    <a-button @click="layoutStore.setLayout('basic')">切换到基础布局</a-button>
   </div>
 
 </template>

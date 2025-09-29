@@ -24,6 +24,8 @@ public class SaTokenConfig implements WebMvcConfigurer {
         registry.addInterceptor(new SaInterceptor(handler -> {
             // 对 /api/admin/** 路径进行权限校验
             SaRouter.match("/admin/**")
+                    // 排除OPTIONS预检请求
+                    .notMatch("/**", "OPTIONS")
                     .check(r -> {
                         // 检查是否登录
                         StpUtil.checkLogin();
@@ -31,6 +33,13 @@ public class SaTokenConfig implements WebMvcConfigurer {
                         ThrowUtils.throwIf(!StpUtil.hasRole("ROLE_ADMIN") && !StpUtil.hasRole("ROLE_SUPER_ADMIN"),
                                 ErrorCode.NO_AUTH_ERROR,"无权限访问，需要管理员或超级管理员权限");
                     });
-        })).addPathPatterns("/**");
+        })).addPathPatterns("/**")
+            .excludePathPatterns(
+                "/error",
+                "/swagger-ui/**",
+                "/v3/api-docs/**",
+                "/doc.html",
+                "/webjars/**"
+            );
     }
 }

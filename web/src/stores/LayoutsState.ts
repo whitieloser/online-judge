@@ -9,4 +9,6 @@ export const useLayoutsStore = defineStore('layoutState', () => {
     state.value = value;
   }
   return {state, setLayout}
+}, {
+  persist: true
 })

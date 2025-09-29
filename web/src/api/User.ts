@@ -19,3 +19,18 @@ export interface UpdateUserLoginParams{
   profile: string | null;
   email: string | null;
 }
+
+export interface searchParams{
+  id: string | null;
+  account: string | null;
+  gender: number | null;
+}
+
+export interface AdminUpdateParams{
+  userId: string;
+  name: string;
+  gender: number;
+  profile: string | null;
+  email: string | null;
+  role: string;
+}

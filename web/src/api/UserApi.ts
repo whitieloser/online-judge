@@ -1,5 +1,6 @@
 
-import type {UpdateUserLoginParams, UserVO} from "@/api/User.ts";
+import type {AdminUpdateParams, searchParams, UpdateUserLoginParams, UserVO} from "@/api/User.ts";
+import type { PageResult } from '@/api/Common.ts'
 import httpClient from '@/api/client.ts'
 
 export const UserApi ={
@@ -9,6 +10,19 @@ export const UserApi ={
   },
   updateLoginUser: async (params: UpdateUserLoginParams): Promise<boolean> => {
     const {data} = await httpClient.post(`/user/update-login`, params)
+    return data
+  },
+  search: async (param:searchParams) : Promise<PageResult<UserVO>> => {
+    const {data} = await httpClient.post<PageResult<UserVO>>(`/user/search`, param)
+    return data
+  },
+
+  updateUser: async (params: AdminUpdateParams): Promise<boolean> => {
+    const {data} = await httpClient.post(`/admin/user/update`, params)
+    return data
+  },
+  deleteUser: async (params: string): Promise<boolean> => {
+    const {data} = await httpClient.post(`/admin/user/delete`, null, { params: { id: params } })
     return data
   },
 }

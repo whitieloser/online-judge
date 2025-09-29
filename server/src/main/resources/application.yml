@@ -51,3 +51,10 @@ sa-token:
   token-style: uuid
   # 是否输出操作日志
   is-log: true
+  # 是否尝试从请求体里读取token
+  is-read-body: true
+  # 是否尝试从header里读取token
+  is-read-header: true
+  # 是否尝试从cookie里读取token
+  is-read-cookie: true
+

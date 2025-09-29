@@ -13,39 +13,46 @@ const { state } = storeToRefs(layoutStore);
 const userStore = useUserInfoStore();
 
 const userInfo = computed(() => userStore.currentUser);
+const isAdmin = computed(() => userStore.isAdmin());
 
-const items = ref<MenuProps['items']>([
-  {
-    key: 'home',
-    icon: () => h(HomeOutlined),
-    label: '首页',
-    title: '首页',
-  },
-  {
-    key: 'questionBank',
-    icon: () => h(ProjectOutlined),
-    label: '题库',
-    title: '题库',
-  },
-  {
-    key: 'assessment',
-    icon: () => h(DatabaseOutlined),
-    label: '测评',
-    title: '测评',
-  },
-  {
-    key: 'rank',
-    icon: () => h(BarsOutlined),
-    label: '排行榜',
-    title: '排行榜',
-  },
-  {
-    key: 'adminCenter',
-    icon: () => h(AppstoreOutlined),
-    label: '管理中心',
-    title: '管理中心',
-  },
-]);
+const items = computed<MenuProps['items']>(() => {
+  const baseItems: MenuProps['items'] = [
+    {
+      key: 'home',
+      icon: () => h(HomeOutlined),
+      label: '首页',
+      title: '首页',
+    },
+    {
+      key: 'questionBank',
+      icon: () => h(ProjectOutlined),
+      label: '题库',
+      title: '题库',
+    },
+    {
+      key: 'assessment',
+      icon: () => h(DatabaseOutlined),
+      label: '测评',
+      title: '测评',
+    },
+    {
+      key: 'rank',
+      icon: () => h(BarsOutlined),
+      label: '排行榜',
+      title: '排行榜',
+    },
+  ]
+
+  if (isAdmin.value) {
+    baseItems.push({
+      key: 'adminCenter',
+      icon: () => h(AppstoreOutlined),
+      label: '管理中心',
+      title: '管理中心',
+    })
+  }
+  return baseItems
+})
 
 const handleClick: MenuProps['onClick'] = menuInfo => {
   const routeName = menuInfo.key as string;
