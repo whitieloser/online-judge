@@ -1,0 +1,147 @@
+package com.closer.server.biz.problem.validator;
+
+import cn.dev33.satoken.stp.StpUtil;
+import com.closer.server.biz.problem.dto.AddProblemRequest;
+import com.closer.server.biz.problem.dto.JudgeCase;
+import com.closer.server.biz.problem.dto.JudgeConfig;
+import com.closer.server.mapper.user.UserMapper;
+import com.closer.server.support.exception.ErrorCode;
+import com.closer.server.support.exception.ThrowUtils;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+@Component
+public class ProblemValidator {
+
+    private final UserMapper userMapper;
+
+    public ProblemValidator(UserMapper userMapper) {
+        this.userMapper = userMapper;
+    }
+
+    public void validate(AddProblemRequest params) {
+        validateExitUser(params.getCreatedUserId());
+        validateTitle(params.getTitle());
+        validateDescription(params.getDescription());
+        validateDifficulty(params.getDifficulty());
+        validateJudgeConfig(params.getJudgeConfig());
+        validateInputDescription(params.getInputDescription());
+        validateOutputDescription(params.getOutputDescription());
+        validateSampleInput(params.getSampleInput());
+        validateSampleOutput(params.getSampleOutput());
+        validateHint(params.getHint());
+        validateJudgeCases(params.getJudgeCases());
+    }
+
+    /**
+     * 验证标题
+     * @param title 标题
+     */
+    public void validateTitle(String title){
+        ThrowUtils.throwIf(title == null, ErrorCode.PARAMS_ERROR, "标题不能为空");
+        ThrowUtils.throwIf(title.length() >255 , ErrorCode.PARAMS_ERROR, "标题长度不能超过255");
+    }
+
+    /**
+     * 验证题目描述
+     * @param description 题目描述
+     */
+    public void validateDescription(String description){
+        ThrowUtils.throwIf(description == null, ErrorCode.PARAMS_ERROR, "题目描述不能为空");
+        ThrowUtils.throwIf(description.length() >1024 , ErrorCode.PARAMS_ERROR, "题目描述长度不能超过1024");
+    }
+    /**
+     * 验证题目难度
+     * @param difficulty 难度
+     */
+    public void validateDifficulty(Integer difficulty){
+        ThrowUtils.throwIf(difficulty == null, ErrorCode.PARAMS_ERROR, "难度不能为空");
+        ThrowUtils.throwIf(!(difficulty >= 0 && difficulty <= 2), ErrorCode.PARAMS_ERROR, "难度参数错误");
+    }
+    /**
+     * 验证判题配置
+     * @param judgeConfig 判题配置
+     */
+    public void validateJudgeConfig(JudgeConfig judgeConfig){
+        ThrowUtils.throwIf(judgeConfig == null, ErrorCode.PARAMS_ERROR, "判题配置不能为空");
+        ThrowUtils.throwIf(judgeConfig.getTimeLimit() == null || judgeConfig.getTimeLimit() <= 0, ErrorCode.PARAMS_ERROR, "时间限制不能小于0");
+        ThrowUtils.throwIf(judgeConfig.getMemoryLimit() == null || judgeConfig.getMemoryLimit() <= 0, ErrorCode.PARAMS_ERROR, "内存限制不能小于0");
+    }
+
+    /**
+     * 验证输入描述
+     * @param inputDescription 输入描述
+     */
+    public void validateInputDescription(String inputDescription){
+        ThrowUtils.throwIf(inputDescription == null, ErrorCode.PARAMS_ERROR, "输入描述不能为空");
+        ThrowUtils.throwIf(inputDescription.length() >1024 , ErrorCode.PARAMS_ERROR, "输入描述长度不能超过1024");
+    }
+    /**
+     * 验证输出描述
+     * @param outputDescription 输出描述
+     */
+    public void validateOutputDescription(String outputDescription){
+        ThrowUtils.throwIf(outputDescription == null, ErrorCode.PARAMS_ERROR, "输出描述不能为空");
+        ThrowUtils.throwIf(outputDescription.length() >1024 , ErrorCode.PARAMS_ERROR, "输出描述长度不能超过1024");
+    }
+
+    /**
+     * 验证样例输入
+     * @param sampleInput 样例输入
+     */
+    public void validateSampleInput(String sampleInput){
+        if (sampleInput != null){
+            ThrowUtils.throwIf(sampleInput.length() >1024 , ErrorCode.PARAMS_ERROR, "样例输入长度不能超过1024");
+        }
+    }
+
+    /**
+     * 验证样例输出
+     * @param sampleOutput 样例输出
+     */
+    public void validateSampleOutput(String sampleOutput){
+        if (sampleOutput != null){
+            ThrowUtils.throwIf(sampleOutput.length() >1024 , ErrorCode.PARAMS_ERROR, "样例输出长度不能超过1024");
+        }
+    }
+
+    /**
+     * 验证题目提示
+     * @param hint 提示
+     */
+    public void validateHint(String hint){
+        if (hint != null){
+            ThrowUtils.throwIf(hint.length() >1024 , ErrorCode.PARAMS_ERROR, "提示长度不能超过1024");
+        }
+    }
+
+    /**
+     * 验证判题用例
+     * @param judgeCases 判题用例
+     */
+    public void validateJudgeCases(List<JudgeCase> judgeCases){
+        ThrowUtils.throwIf(judgeCases == null, ErrorCode.PARAMS_ERROR, "判题用例不能为空");
+        for (JudgeCase judgeCase : judgeCases) {
+            var input = judgeCase.getInput();
+            var output = judgeCase.getOutput();
+            if(input!= null){
+                ThrowUtils.throwIf(input.length() >1024 , ErrorCode.PARAMS_ERROR, "判题用例输入长度不能超过1024");
+            }
+           if (output!= null){
+               ThrowUtils.throwIf(output.length() >1024 , ErrorCode.PARAMS_ERROR, "判题用例输出长度不能超过1024");
+           }
+        }
+    }
+
+    /**
+     * 验证用户是否存在
+     * @param userId 用户ID
+     */
+    public void validateExitUser(Long userId){
+        ThrowUtils.throwIf(userId == null, ErrorCode.PARAMS_ERROR, "用户ID不能为空");
+        ThrowUtils.throwIf(!StpUtil.isLogin(), ErrorCode.OPERATION_ERROR,"用户未登录");
+        var user = userMapper.getUserInfoById(userId);
+        ThrowUtils.throwIf(user == null, ErrorCode.PARAMS_ERROR, "用户不存在");
+    }
+}
