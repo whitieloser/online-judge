@@ -1,6 +1,7 @@
 package com.closer.server.biz.problem.dto.vo;
 
 
+import com.closer.server.biz.problem.dto.JudgeConfig;
 import lombok.Data;
 
 import java.io.Serial;
@@ -34,7 +35,7 @@ public class ProblemVO implements Serializable {
     /**
      * 判题配置（json 对象）
      */
-    private String judgeConfig;
+    private JudgeConfig judgeConfig;
 
     /**
      * 输入描述
