@@ -1,10 +1,13 @@
 package com.closer.server.api.admin;
 
-import com.closer.server.biz.problem.dto.AddProblemRequest;
-import com.closer.server.biz.problem.dto.UpdateProblemRequest;
+import com.closer.server.biz.problem.dto.AddRequest;
+import com.closer.server.biz.problem.dto.UpdateRequest;
+import com.closer.server.biz.problem.dto.vo.AdminProblemVO;
+import com.closer.server.biz.problem.dto.SearchByAdminRequest;
 import com.closer.server.biz.problem.service.ProblemService;
 import com.closer.server.support.common.BaseResponse;
 import com.closer.server.support.common.ResultUtils;
+import com.mybatisflex.core.paginate.Page;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,13 +29,13 @@ public class AdminProblemController {
     }
 
     @PostMapping("/add")
-    public BaseResponse<Long> add(@RequestBody AddProblemRequest params) {
+    public BaseResponse<Long> add(@RequestBody AddRequest params) {
         var questionId = problemService.add(params);
         return ResultUtils.success(questionId);
     }
 
     @PostMapping("/update")
-    public BaseResponse<Boolean> update(@RequestBody UpdateProblemRequest params) {
+    public BaseResponse<Boolean> update(@RequestBody UpdateRequest params) {
         var result = problemService.updateProblem(params);
         return ResultUtils.success(result);
     }
@@ -43,4 +46,9 @@ public class AdminProblemController {
         return ResultUtils.success(result);
     }
 
+    @PostMapping("/search")
+    public BaseResponse<Page<AdminProblemVO>> search(@RequestBody SearchByAdminRequest params) {
+        var list = problemService.adminSearch(params);
+        return ResultUtils.success(list);
+    }
 }

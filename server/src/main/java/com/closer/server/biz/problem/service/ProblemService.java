@@ -1,7 +1,13 @@
 package com.closer.server.biz.problem.service;
 
-import com.closer.server.biz.problem.dto.AddProblemRequest;
-import com.closer.server.biz.problem.dto.UpdateProblemRequest;
+import com.closer.server.biz.problem.dto.AddRequest;
+import com.closer.server.biz.problem.dto.SearchRequest;
+import com.closer.server.biz.problem.dto.SubmitRequest;
+import com.closer.server.biz.problem.dto.UpdateRequest;
+import com.closer.server.biz.problem.dto.vo.AdminProblemVO;
+import com.closer.server.biz.problem.dto.vo.ProblemVO;
+import com.closer.server.biz.problem.dto.SearchByAdminRequest;
+import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.service.IService;
 import com.closer.server.biz.problem.entity.Problem;
 
@@ -12,9 +18,44 @@ import com.closer.server.biz.problem.entity.Problem;
  */
 public interface ProblemService extends IService<Problem> {
 
-    long add(AddProblemRequest params);
+    /**
+     * [管理员]添加题目
+     *
+     * @param params 添加参数
+     * @return 添加的题目 id
+     */
+    long add(AddRequest params);
 
+    /**
+     * [管理员]删除题目
+     *
+     * @param id 要删除的题目 id
+     * @return 删除结果
+     */
     boolean delete(Long id);
 
-    boolean updateProblem(UpdateProblemRequest params);
+    /**
+     * [管理员]修改题目
+     *
+     * @param params 修改参数
+     * @return 修改结果
+     */
+    boolean updateProblem(UpdateRequest params);
+
+    /**
+     * 搜索题目
+     *
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    Page<ProblemVO> search(SearchRequest params);
+
+    /**
+     * [管理员]搜索题目
+     * @param params 搜索参数
+     * @return 搜索结果
+     */
+    Page<AdminProblemVO> adminSearch(SearchByAdminRequest params);
+
+    long doProblem(SubmitRequest params);
 }

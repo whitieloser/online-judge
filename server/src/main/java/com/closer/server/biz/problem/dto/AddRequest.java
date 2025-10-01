@@ -8,9 +8,9 @@ import java.io.Serializable;
 import java.util.List;
 
 @Data
-public class UpdateProblemRequest implements Serializable {
+public class AddRequest implements Serializable {
     @Serial
-    private static final long serialVersionUID = 930108178903236165L;
+    private static final long serialVersionUID = 2060562162438861106L;
 
     /**
      * 题目标题
@@ -62,4 +62,8 @@ public class UpdateProblemRequest implements Serializable {
      */
     private List<JudgeCase> judgeCases;
 
+    /**
+     * 创建者用户ID
+     */
+    private Long createdUserId;
 }

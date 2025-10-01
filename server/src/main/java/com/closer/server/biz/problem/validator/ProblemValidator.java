@@ -1,9 +1,9 @@
 package com.closer.server.biz.problem.validator;
 
 import cn.dev33.satoken.stp.StpUtil;
-import com.closer.server.biz.problem.dto.AddProblemRequest;
-import com.closer.server.biz.problem.dto.JudgeCase;
-import com.closer.server.biz.problem.dto.JudgeConfig;
+import com.closer.server.biz.problem.dto.*;
+import com.closer.server.biz.problem.dto.SearchByAdminRequest;
+import com.closer.server.mapper.problem.ProblemMapper;
 import com.closer.server.mapper.user.UserMapper;
 import com.closer.server.support.exception.ErrorCode;
 import com.closer.server.support.exception.ThrowUtils;
@@ -16,22 +16,83 @@ public class ProblemValidator {
 
     private final UserMapper userMapper;
 
-    public ProblemValidator(UserMapper userMapper) {
+    private final ProblemMapper problemMapper;
+
+    public ProblemValidator(UserMapper userMapper, ProblemMapper problemMapper) {
+
         this.userMapper = userMapper;
+        this.problemMapper = problemMapper;
     }
 
-    public void validate(AddProblemRequest params) {
+    /**
+     * 验证添加题目参数
+     * @param params 添加题目参数
+     */
+    public void validate(AddRequest params) {
         validateExitUser(params.getCreatedUserId());
-        validateTitle(params.getTitle());
-        validateDescription(params.getDescription());
-        validateDifficulty(params.getDifficulty());
-        validateJudgeConfig(params.getJudgeConfig());
-        validateInputDescription(params.getInputDescription());
-        validateOutputDescription(params.getOutputDescription());
-        validateSampleInput(params.getSampleInput());
-        validateSampleOutput(params.getSampleOutput());
-        validateHint(params.getHint());
-        validateJudgeCases(params.getJudgeCases());
+        baseValidate(params.getTitle(), params.getDescription(), params.getDifficulty(),
+                params.getJudgeConfig(), params.getInputDescription(), params.getOutputDescription(),
+                params.getSampleInput(), params.getSampleOutput(), params.getHint(), params.getJudgeCases());
+    }
+
+    /**
+     * 验证搜索题目参数
+     * @param params 搜索题目参数
+     */
+    public void validate(SearchRequest params) {
+        if (params.getTitle() != null) {
+            ThrowUtils.throwIf(params.getTitle().length() > 255, ErrorCode.PARAMS_ERROR, "标题长度不能超过255");
+        }
+        if(params.getDifficulty() != null){
+            ThrowUtils.throwIf(!(params.getDifficulty() >= 0 && params.getDifficulty() <= 2), ErrorCode.PARAMS_ERROR, "难度参数错误");
+        }
+    }
+
+    /**
+     * 验证更新题目参数
+     * @param params 更新题目参数
+     */
+    public void validate(UpdateRequest params) {
+        validateExitProblem(params.getProblemId());
+        baseValidate(params.getTitle(), params.getDescription(), params.getDifficulty(),
+                params.getJudgeConfig(), params.getInputDescription(), params.getOutputDescription(),
+                params.getSampleInput(), params.getSampleOutput(), params.getHint(), params.getJudgeCases());
+
+    }
+
+    /**
+     * 验证搜索题目参数[管理员]
+     * @param params 搜索题目参数
+     */
+    public void validate(SearchByAdminRequest params) {
+        if (params.getTitle() != null) {
+            ThrowUtils.throwIf(params.getTitle().length() > 255, ErrorCode.PARAMS_ERROR, "标题长度不能超过255");
+        }
+        if(params.getDifficulty() != null){
+            ThrowUtils.throwIf(!(params.getDifficulty() >= 0 && params.getDifficulty() <= 2), ErrorCode.PARAMS_ERROR, "难度参数错误");
+        }
+        if (params.getVisible() != null){
+            ThrowUtils.throwIf(!(params.getVisible() >= 0 && params.getVisible() <= 1), ErrorCode.PARAMS_ERROR, "可见参数错误");
+        }
+        if (params.getCreatedUserId() != null){
+            ThrowUtils.throwIf(params.getCreatedUserId() <= 0, ErrorCode.PARAMS_ERROR, "用户Id错误");
+            ThrowUtils.throwIf(userMapper.getUserInfoById(params.getCreatedUserId()) == null, ErrorCode.PARAMS_ERROR, "用户不存在");
+        }
+    }
+
+    private void baseValidate(String title, String description, Integer difficulty,
+                              JudgeConfig judgeConfig, String inputDescription, String outputDescription,
+                              String sampleInput, String sampleOutput, String hint, List<JudgeCase> judgeCases) {
+        validateTitle(title);
+        validateDescription(description);
+        validateDifficulty(difficulty);
+        validateJudgeConfig(judgeConfig);
+        validateInputDescription(inputDescription);
+        validateOutputDescription(outputDescription);
+        validateSampleInput(sampleInput);
+        validateSampleOutput(sampleOutput);
+        validateHint(hint);
+        validateJudgeCases(judgeCases);
     }
 
     /**
@@ -143,5 +204,11 @@ public class ProblemValidator {
         ThrowUtils.throwIf(!StpUtil.isLogin(), ErrorCode.OPERATION_ERROR,"用户未登录");
         var user = userMapper.getUserInfoById(userId);
         ThrowUtils.throwIf(user == null, ErrorCode.PARAMS_ERROR, "用户不存在");
+    }
+
+    public void validateExitProblem(Long problemId){
+        ThrowUtils.throwIf(problemId == null, ErrorCode.PARAMS_ERROR, "题目ID不能为空");
+        var question = problemMapper.selectOneById(problemId);
+        ThrowUtils.throwIf(question == null, ErrorCode.PARAMS_ERROR, "题目不存在");
     }
 }
