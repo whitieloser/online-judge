@@ -2,11 +2,12 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { UserApi } from '@/api/UserApi.ts'
-import type { UserVO, searchParams } from '@/api/User.ts'
+import type { UserVO, SearchParams } from '@/api/User.ts'
 import InfoDialog from './components/InfoDialog.vue'
 import UpdateDialog from './components/UpdateDialog.vue'
 import DeleteDialog from './components/DeleteDialog.vue'
 import { message } from 'ant-design-vue'
+import { ReloadOutlined } from '@ant-design/icons-vue'
 const columns = [
   {
     title: 'ID',
@@ -65,13 +66,13 @@ const pagination = reactive({
   total: 0,
 })
 
-const queryParams = ref<searchParams>({
+const queryParams = ref<SearchParams>({
   id: null,
   account: null,
   gender: null,
 })
 
-const sanitizeParams = (params: searchParams) => {
+const sanitizeParams = (params: SearchParams) => {
   return {
     id: params.id !== null && String(params.id).trim() !== '' ? String(params.id).trim() : null,
     account: params.account !== null && String(params.account).trim() !== '' ? String(params.account).trim() : null,
@@ -242,83 +243,123 @@ const onMenuClick = (info: any, record: any) => {
 </script>
 
 <template>
-  <div style="margin-bottom: 16px;">
-    <a-form layout="inline">
-      <a-form-item label="ID">
-        <a-input
-          v-model:value="queryParams.id"
-          placeholder="输入ID"
-          allow-clear
-          @pressEnter="onSearch"
-          style="width: 200px"
-        />
-      </a-form-item>
-      <a-form-item label="账号">
-        <a-input
-          v-model:value="queryParams.account"
-          placeholder="输入账号"
-          allow-clear
-          @pressEnter="onSearch"
-          style="width: 200px"
-        />
-      </a-form-item>
-      <a-form-item label="性别">
-        <a-select
-          v-model:value="queryParams.gender"
-          placeholder="选择性别"
-          allow-clear
-          style="width: 160px"
-        >
-          <a-select-option :value="0">男</a-select-option>
-          <a-select-option :value="1">女</a-select-option>
-        </a-select>
-      </a-form-item>
-      <a-form-item>
-        <a-space>
-          <a-button type="primary" @click="onSearch">搜索</a-button>
-          <a-button @click="onReset">重置</a-button>
-        </a-space>
-      </a-form-item>
-    </a-form>
-  </div>
-  <a-table
-    :columns="columns"
-    :data-source="tableData"
-    :loading="loading"
-    rowKey="id"
-    :pagination="{ current: pagination.current, pageSize: pagination.pageSize, total: pagination.total, showSizeChanger: false }"
-    @change="handleTableChange"
-  >
+  <div class="w-full">
+    <a-card
+      title="用户管理"
+      class="w-full rounded-lg shadow-sm"
+      :bodyStyle="{ padding: '24px' }"
+    >
+      <!-- 搜索表单 -->
+      <div class="mb-6 flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-2">
+          <label class="text-sm font-medium text-gray-700 whitespace-nowrap">ID:</label>
+          <a-input
+            v-model:value="queryParams.id"
+            placeholder="输入ID"
+            allow-clear
+            @pressEnter="onSearch"
+            class="w-[200px]"
+          />
+        </div>
 
-    <template #bodyCell="{ column, record }">
-      <template v-if="column.key === 'role'">
-        <span>
-          <a-tag :color="getRoleColor(record.role)">
-            {{ getRoleLabel(record.role) }}
-          </a-tag>
-        </span>
-      </template>
-      <template v-else-if="column.key === 'gender'">
-        <span>{{ getGenderLabel(record.gender) }}</span>
-      </template>
-      <template v-else-if="column.dataIndex === 'passRate'">
-        <span>{{ formatPassRate(record) }}</span>
-      </template>
-      <template v-else-if="column.dataIndex === 'operation'">
-        <a-dropdown :trigger="['click']">
-          <a class="ant-dropdown-link" @click.prevent>...</a>
-          <template #overlay>
-            <a-menu @click="onMenuClick($event, record)">
-              <a-menu-item key="edit">修改</a-menu-item>
-              <a-menu-item key="view">查看详情</a-menu-item>
-              <a-menu-divider />
-              <a-menu-item key="delete">删除</a-menu-item>
-            </a-menu>
+        <div class="flex items-center gap-2">
+          <label class="text-sm font-medium text-gray-700 whitespace-nowrap">账号:</label>
+          <a-input
+            v-model:value="queryParams.account"
+            placeholder="输入账号"
+            allow-clear
+            @pressEnter="onSearch"
+            class="w-[200px]"
+          />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label class="text-sm font-medium text-gray-700 whitespace-nowrap">性别:</label>
+          <a-select
+            v-model:value="queryParams.gender"
+            placeholder="选择性别"
+            allow-clear
+            class="w-[160px]"
+          >
+            <a-select-option :value="0">男</a-select-option>
+            <a-select-option :value="1">女</a-select-option>
+          </a-select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a-button type="primary" @click="onSearch" class="px-6">
+            搜索
+          </a-button>
+          <a-tooltip title="重置">
+            <a-button
+              @click="onReset"
+              :shape="'default'"
+              class="w-9 h-9 p-0 flex items-center justify-center"
+            >
+              <template #icon>
+                <ReloadOutlined />
+              </template>
+            </a-button>
+          </a-tooltip>
+        </div>
+      </div>
+
+      <!-- 用户表格 -->
+      <a-table
+        :columns="columns"
+        :data-source="tableData"
+        :loading="loading"
+        rowKey="id"
+        :pagination="{
+          current: pagination.current,
+          pageSize: pagination.pageSize,
+          total: pagination.total,
+          showTotal: (total: number) => `共 ${total} 条`
+        }"
+        @change="handleTableChange"
+        :scroll="{ x: 1200 }"
+        class="rounded-lg"
+        :customRow="(record: any) => ({ class: 'hover:bg-slate-50' })"
+        :customHeaderRow="() => ({ class: 'bg-slate-50 border-b-2 border-slate-200' })"
+      >
+        <template #bodyCell="{ column, record }">
+          <template v-if="column.key === 'role'">
+            <a-tag :color="getRoleColor(record.role)" class="px-2 py-1 rounded-full text-xs font-medium">
+              {{ getRoleLabel(record.role) }}
+            </a-tag>
           </template>
-        </a-dropdown>
-      </template>
-    </template>
-  </a-table>
+          <template v-else-if="column.key === 'gender'">
+            <span class="text-sm font-medium text-gray-700">{{ getGenderLabel(record.gender) }}</span>
+          </template>
+          <template v-else-if="column.dataIndex === 'passRate'">
+            <span class="text-sm font-medium text-gray-700">{{ formatPassRate(record) }}</span>
+          </template>
+          <template v-else-if="column.dataIndex === 'operation'">
+            <a-dropdown :trigger="['click']">
+              <a-button type="link" size="small" class="text-blue-600 hover:text-blue-800 font-medium">
+                操作
+              </a-button>
+              <template #overlay>
+                <a-menu @click="onMenuClick($event, record)" class="rounded-lg shadow-lg border border-gray-200">
+                  <a-menu-item key="edit" class="hover:bg-blue-50 transition-colors">
+                    <span class="text-gray-700">修改</span>
+                  </a-menu-item>
+                  <a-menu-item key="view" class="hover:bg-blue-50 transition-colors">
+                    <span class="text-gray-700">查看详情</span>
+                  </a-menu-item>
+                  <a-menu-divider class="my-1" />
+                  <a-menu-item key="delete" class="hover:bg-red-50 transition-colors">
+                    <span class="text-red-600">删除</span>
+                  </a-menu-item>
+                </a-menu>
+              </template>
+            </a-dropdown>
+          </template>
+        </template>
+      </a-table>
+    </a-card>
+  </div>
+
   <a-drawer
     :open="drawerOpen"
     :width="620"
@@ -346,6 +387,3 @@ const onMenuClick = (info: any, record: any) => {
   />
 </template>
 
-<style scoped>
-
-</style>

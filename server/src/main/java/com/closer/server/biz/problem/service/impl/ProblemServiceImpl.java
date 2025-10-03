@@ -1,12 +1,8 @@
 package com.closer.server.biz.problem.service.impl;
 
-import com.closer.server.biz.problem.dto.AddRequest;
-import com.closer.server.biz.problem.dto.SearchRequest;
-import com.closer.server.biz.problem.dto.SubmitRequest;
-import com.closer.server.biz.problem.dto.UpdateRequest;
+import com.closer.server.biz.problem.dto.*;
 import com.closer.server.biz.problem.dto.vo.AdminProblemVO;
 import com.closer.server.biz.problem.dto.vo.ProblemVO;
-import com.closer.server.biz.problem.dto.SearchByAdminRequest;
 import com.closer.server.biz.problem.entity.TestCase;
 import com.closer.server.biz.problem.service.TestCaseService;
 import com.closer.server.biz.problem.validator.ProblemValidator;
@@ -21,6 +17,8 @@ import com.closer.server.mapper.problem.ProblemMapper;
 import com.closer.server.biz.problem.service.ProblemService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 /**
  * 题目表 服务层实现。
@@ -127,5 +125,14 @@ public class ProblemServiceImpl extends ServiceImpl<ProblemMapper, Problem>  imp
     public long doProblem(SubmitRequest params) {
         //todo 做题逻辑
         return 0;
+    }
+
+    @Override
+    public List<JudgeCase> getCase(Long id) {
+        validator.validateExitProblem(id);
+        var CaseId = testCaseMapper.getByProblemId(id);
+        var list = caseService.getById(CaseId).getTestCase();
+        ThrowUtils.throwIf(list == null, ErrorCode.SYSTEM_ERROR,"测试样例数据库操作失败");
+        return gson.fromJson(list, new com.google.gson.reflect.TypeToken<List<JudgeCase>>(){}.getType());
     }
 }

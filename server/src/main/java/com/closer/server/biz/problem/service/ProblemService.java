@@ -1,15 +1,13 @@
 package com.closer.server.biz.problem.service;
 
-import com.closer.server.biz.problem.dto.AddRequest;
-import com.closer.server.biz.problem.dto.SearchRequest;
-import com.closer.server.biz.problem.dto.SubmitRequest;
-import com.closer.server.biz.problem.dto.UpdateRequest;
+import com.closer.server.biz.problem.dto.*;
 import com.closer.server.biz.problem.dto.vo.AdminProblemVO;
 import com.closer.server.biz.problem.dto.vo.ProblemVO;
-import com.closer.server.biz.problem.dto.SearchByAdminRequest;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.service.IService;
 import com.closer.server.biz.problem.entity.Problem;
+
+import java.util.List;
 
 /**
  * 题目表 服务层。
@@ -57,5 +55,17 @@ public interface ProblemService extends IService<Problem> {
      */
     Page<AdminProblemVO> adminSearch(SearchByAdminRequest params);
 
+    /**
+     * 提交题目
+     * @param params 提交参数
+     * @return 提交结果
+     */
     long doProblem(SubmitRequest params);
+
+    /**
+     * 获取题目测试用例
+     * @param id 要获取的题目 id
+     * @return 用例列表
+     */
+    List<JudgeCase> getCase(Long id);
 }

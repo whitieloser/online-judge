@@ -102,7 +102,6 @@ onMounted(() => {
 <template>
   <div class="flex justify-center px-4 py-6">
     <a-card
-      title="题库"
       class="w-full max-w-[1080px] rounded-lg shadow-sm"
     >
       <div class="mb-4 flex flex-wrap items-center gap-3">
@@ -110,13 +109,13 @@ onMounted(() => {
           v-model:value="baseParams.title"
           allow-clear
           placeholder="按标题搜索"
-          class="w-[260px]"
+          class="w-52"
         />
         <a-select
           v-model:value="baseParams.difficulty"
           allow-clear
           placeholder="选择难度"
-          class="w-[160px]"
+          class="w-30"
         >
           <a-select-option :value="0">简单</a-select-option>
           <a-select-option :value="1">中等</a-select-option>

@@ -1,6 +1,5 @@
 package com.closer.server.biz.problem.dto.vo;
 
-
 import lombok.Data;
 
 import java.io.Serial;

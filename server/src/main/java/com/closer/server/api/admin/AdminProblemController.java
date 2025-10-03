@@ -1,6 +1,7 @@
 package com.closer.server.api.admin;
 
 import com.closer.server.biz.problem.dto.AddRequest;
+import com.closer.server.biz.problem.dto.JudgeCase;
 import com.closer.server.biz.problem.dto.UpdateRequest;
 import com.closer.server.biz.problem.dto.vo.AdminProblemVO;
 import com.closer.server.biz.problem.dto.SearchByAdminRequest;
@@ -8,10 +9,9 @@ import com.closer.server.biz.problem.service.ProblemService;
 import com.closer.server.support.common.BaseResponse;
 import com.closer.server.support.common.ResultUtils;
 import com.mybatisflex.core.paginate.Page;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * 题目表 控制层。
@@ -41,7 +41,7 @@ public class AdminProblemController {
     }
 
     @PostMapping("/delete")
-    public BaseResponse<Boolean> delete(Long id) {
+    public BaseResponse<Boolean> delete(@RequestParam Long id) {
         var result = problemService.delete(id);
         return ResultUtils.success(result);
     }
@@ -51,4 +51,11 @@ public class AdminProblemController {
         var list = problemService.adminSearch(params);
         return ResultUtils.success(list);
     }
+
+    @GetMapping("/get-case")
+    public BaseResponse<List<JudgeCase>> getCase(@RequestParam Long id) {
+        var list = problemService.getCase(id);
+        return ResultUtils.success(list);
+    }
+
 }
