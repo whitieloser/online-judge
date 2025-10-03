@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { ProblemApi } from '@/api/ProblemApi.ts'
 import { ReloadOutlined } from '@ant-design/icons-vue'
 import type { ProblemVO, SearchParams } from '@/api/Problem.ts'
+
+const router = useRouter()
 
 interface ProblemRecord extends ProblemVO {
   passRate: string
@@ -94,6 +97,16 @@ const handleTableChange = (pag: any) => {
   fetchData()
 }
 
+const handleRowClick = (record: ProblemRecord) => {
+  router.push({
+    name: 'problemDetail',
+    params: { id: record.id },
+    query: { 
+      problemData: JSON.stringify(record)
+    }
+  })
+}
+
 onMounted(() => {
   fetchData()
 })
@@ -146,9 +159,16 @@ onMounted(() => {
           showSizeChanger: false,
         }"
         @change="handleTableChange"
+        :customRow="(record: ProblemRecord) => ({
+          onClick: () => handleRowClick(record),
+          class: 'cursor-pointer hover:bg-blue-50 transition-colors'
+        })"
       >
         <template #bodyCell="{ column, record }">
-          <template v-if="column.key === 'passRate'">
+          <template v-if="column.key === 'title'">
+            <span class="text-blue-600 hover:text-blue-800 font-medium">{{ record.title }}</span>
+          </template>
+          <template v-else-if="column.key === 'passRate'">
             <span>{{ record.passRate }}</span>
           </template>
           <template v-else-if="column.key === 'difficulty'">

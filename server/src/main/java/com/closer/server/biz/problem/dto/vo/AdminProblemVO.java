@@ -1,5 +1,8 @@
 package com.closer.server.biz.problem.dto.vo;
 
+import com.closer.server.biz.problem.dto.JudgeConfig;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.core.handler.Fastjson2TypeHandler;
 import lombok.Data;
 
 import java.io.Serial;
@@ -34,7 +37,8 @@ public class AdminProblemVO implements Serializable {
     /**
      * 判题配置（json 对象）
      */
-    private String judgeConfig;
+    @Column(typeHandler = Fastjson2TypeHandler.class)
+    private JudgeConfig judgeConfig;
 
     /**
      * 输入描述
