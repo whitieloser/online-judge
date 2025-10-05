@@ -1,12 +1,18 @@
 package com.closer.server.biz.problem.service.impl;
 
+import cn.dev33.satoken.stp.StpUtil;
+import com.closer.server.biz.codebox.service.JudgeService;
 import com.closer.server.biz.problem.dto.*;
 import com.closer.server.biz.problem.dto.vo.AdminProblemVO;
 import com.closer.server.biz.problem.dto.vo.ProblemVO;
+import com.closer.server.biz.problem.entity.Submission;
 import com.closer.server.biz.problem.entity.TestCase;
+import com.closer.server.biz.problem.service.SubmissionService;
 import com.closer.server.biz.problem.service.TestCaseService;
 import com.closer.server.biz.problem.validator.ProblemValidator;
+import com.closer.server.mapper.problem.SubmissionMapper;
 import com.closer.server.mapper.problem.TestCaseMapper;
+import com.closer.server.mapper.user.UserStatisticsMapper;
 import com.closer.server.support.exception.ErrorCode;
 import com.closer.server.support.exception.ThrowUtils;
 import com.google.gson.Gson;
@@ -19,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * 题目表 服务层实现。
@@ -32,16 +39,26 @@ public class ProblemServiceImpl extends ServiceImpl<ProblemMapper, Problem>  imp
 
     private final TestCaseService caseService;
 
+    private final JudgeService judgeService;
+
+    private final SubmissionService submissionService;
+
     private final TestCaseMapper testCaseMapper;
+
+    private final UserStatisticsMapper userStatisticsMapper;
 
     private final Gson gson;
 
 
-    public ProblemServiceImpl(ProblemValidator validator, TestCaseService caseService, Gson gson,TestCaseMapper testCaseMapper) {
+    public ProblemServiceImpl(ProblemValidator validator, TestCaseService caseService, Gson gson,TestCaseMapper testCaseMapper,
+                              SubmissionService submissionService, UserStatisticsMapper userStatisticsMapper,JudgeService judgeService) {
         this.validator = validator;
         this.caseService = caseService;
         this.gson = gson;
         this.testCaseMapper = testCaseMapper;
+        this.submissionService = submissionService;
+        this.userStatisticsMapper = userStatisticsMapper;
+        this.judgeService = judgeService;
     }
 
     @Override
@@ -122,9 +139,31 @@ public class ProblemServiceImpl extends ServiceImpl<ProblemMapper, Problem>  imp
     }
 
     @Override
+    @Transactional
     public long doProblem(SubmitRequest params) {
-        //todo 做题逻辑
-        return 0;
+        var problemId= params.getProblemId();
+        var code = params.getCode();
+        var language = params.getLanguage();
+        var userId = StpUtil.getLoginIdAsLong();
+        validator.validate(problemId, code, language,userId);
+        var submit = Submission.builder()
+                .problemId(problemId)
+                .userId(userId)
+                .code(code)
+                .language(language)
+                .status("waiting")
+                .build();
+        submissionService.save(submit);
+        //todo 最后取消注
+//        var result = this.mapper.incrementSubmissionCount(problemId);
+//        ThrowUtils.throwIf(!result, ErrorCode.SYSTEM_ERROR,"题目提交次数更新");
+//        var statisticResult = userStatisticsMapper.incrementSubmitCount(userId);
+//        ThrowUtils.throwIf(!statisticResult, ErrorCode.SYSTEM_ERROR,"用户提交次数更新");
+        var questionSubmitId = submit.getId();
+        CompletableFuture.runAsync(() -> {
+            judgeService.doJudge(questionSubmitId,problemId,code,language);
+        });
+        return questionSubmitId;
     }
 
     @Override

@@ -9,6 +9,7 @@ import com.mybatisflex.core.BaseMapper;
 import com.closer.server.biz.problem.entity.Problem;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.update.UpdateChain;
 
 /**
  * 题目表 映射层。
@@ -50,4 +51,17 @@ public interface ProblemMapper extends BaseMapper<Problem> {
         QueryWrapperHelper.eqIfPresent(queryWrapper, params.getVisible(), "problem.visible");
         return paginateAs(params.getPageNumber(), params.getPageSize(),queryWrapper, AdminProblemVO.class);
     }
+
+    /**
+     * 增加题目提交数
+     * @param problemId 题目ID
+     * @return 是否成功
+     */
+    default boolean incrementSubmissionCount(Long problemId){
+        return UpdateChain.of(Problem.class)
+                .setRaw(Problem::getSubmissionCount, "submission_count + 1")
+                .where(Problem::getId).eq(problemId)
+                .update();
+    }
+
 }

@@ -3,12 +3,14 @@ package com.closer.server.biz.problem.validator;
 import cn.dev33.satoken.stp.StpUtil;
 import com.closer.server.biz.problem.dto.*;
 import com.closer.server.biz.problem.dto.SearchByAdminRequest;
+import com.closer.server.biz.problem.enums.LanguageEnum;
 import com.closer.server.mapper.problem.ProblemMapper;
 import com.closer.server.mapper.user.UserMapper;
 import com.closer.server.support.exception.ErrorCode;
 import com.closer.server.support.exception.ThrowUtils;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -57,6 +59,21 @@ public class ProblemValidator {
         baseValidate(params.getTitle(), params.getDescription(), params.getDifficulty(),
                 params.getJudgeConfig(), params.getInputDescription(), params.getOutputDescription(),
                 params.getSampleInput(), params.getSampleOutput(), params.getHint(), params.getJudgeCases());
+
+    }
+
+    /**
+     * 验证提交题目参数
+     * @param problemId 题目Id
+     * @param code      代码
+     * @param language  语言
+     */
+    public void validate(Long problemId,String code,String language,Long userId){
+        ThrowUtils.throwIf(!StpUtil.isLogin(),ErrorCode.NOT_LOGIN_ERROR,"用户未登录");
+        validateExitProblem(problemId);
+        validateExitUser(userId);
+        validateCode(code);
+        ThrowUtils.throwIf(LanguageEnum.getEnumByValue(language)==null,ErrorCode.PARAMS_ERROR,"语言参数错误");
 
     }
 
@@ -195,6 +212,17 @@ public class ProblemValidator {
         }
     }
 
+    public void validateCode(String code){
+        ThrowUtils.throwIf(code == null, ErrorCode.PARAMS_ERROR, "代码不能为空");
+        var blackCodeList = new ArrayList<String>();
+        blackCodeList.add("Files");
+        blackCodeList.add("File");
+        blackCodeList.add("FileInputStream");
+        blackCodeList.add("FileOutputStream");
+        blackCodeList.add("RandomAccessFile");
+        ThrowUtils.throwIf(blackCodeList.contains(code),ErrorCode.OPERATION_ERROR,"代码中包含敏感词");
+    }
+
     /**
      * 验证用户是否存在
      * @param userId 用户ID
@@ -208,6 +236,7 @@ public class ProblemValidator {
 
     public void validateExitProblem(Long problemId){
         ThrowUtils.throwIf(problemId == null, ErrorCode.PARAMS_ERROR, "题目ID不能为空");
+        ThrowUtils.throwIf(problemId<=0, ErrorCode.PARAMS_ERROR, "题目ID不能小于0");
         var question = problemMapper.selectOneById(problemId);
         ThrowUtils.throwIf(question == null, ErrorCode.PARAMS_ERROR, "题目不存在");
     }
