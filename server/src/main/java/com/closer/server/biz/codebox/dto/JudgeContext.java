@@ -1,9 +1,12 @@
 package com.closer.server.biz.codebox.dto;
 
+import com.closer.server.biz.problem.dto.JudgeCase;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 @Data
 @NoArgsConstructor
@@ -24,6 +27,6 @@ public class JudgeContext {
     /**
      * 测试用例
      */
-    private String TestCases;
+    private List<JudgeCase> testCases;
 
 }
