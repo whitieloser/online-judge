@@ -26,4 +26,9 @@ public class ExecuteCodeRequest implements Serializable {
      * 测试用例
      */
     private List<JudgeCase> testCases;
+
+    /**
+     * 判题配置
+     */
+    private JudgeConfig judgeConfig;
 }

@@ -64,7 +64,11 @@ public class MainController {
             return cppCodeSandbox.executeCode(params);
         }
         else {
-            return new JudgeInfo("不支持该语言",null,null);
+            return JudgeInfo.builder()
+                    .message("不支持的语言类型")
+                    .time(null)
+                    .memory(null)
+                    .build();
         }
     }
 

@@ -16,10 +16,10 @@ public class JudgeInfo {
     /**
      * 运行内存
      */
-    private String memory;
+    private Long memory;
 
     /**
      * 运行时间
      */
-    private String time;
+    private Long time;
 }

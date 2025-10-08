@@ -1,5 +1,6 @@
 package com.closer.server.mapper.problem;
 
+import com.closer.server.biz.problem.dto.JudgeConfig;
 import com.closer.server.biz.problem.dto.SearchRequest;
 import com.closer.server.biz.problem.dto.vo.AdminProblemVO;
 import com.closer.server.biz.problem.dto.vo.ProblemVO;
@@ -62,6 +63,19 @@ public interface ProblemMapper extends BaseMapper<Problem> {
                 .setRaw(Problem::getSubmissionCount, "submission_count + 1")
                 .where(Problem::getId).eq(problemId)
                 .update();
+    }
+
+    /**
+     * 获取题目判题配置
+     * @param problemId 题目ID
+     * @return 判题配置
+     */
+    default String getJudgeConfig(Long problemId){
+        var queryWrapper = QueryWrapper.create()
+                .select("problem.judge_config")
+                .from("problem")
+                .eq(Problem::getId, problemId);
+        return selectOneByQuery(queryWrapper).getJudgeConfig();
     }
 
 }
