@@ -82,3 +82,9 @@ export interface AdminProblemVO{
   createTime: string;
   updateTime: string;
 }
+
+export interface ExecuteCodeRequest{
+  problemId: string;
+  code: string;
+  language: string;
+}

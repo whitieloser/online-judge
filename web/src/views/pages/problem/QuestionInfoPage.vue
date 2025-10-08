@@ -4,6 +4,7 @@ import { message } from 'ant-design-vue';
 import { CopyOutlined } from '@ant-design/icons-vue';
 import * as monaco from 'monaco-editor';
 import type { ProblemVO } from '@/api/Problem.ts';
+import { ProblemApi } from '@/api/ProblemApi.ts';
 
 // 通过 props 接收路由传递的数据
 interface Props {
@@ -30,22 +31,22 @@ const copyToClipboard = async (text: string, type: string) => {
 const difficultyConfig = computed(() => {
   const difficulty = props.problemData?.difficulty ?? 0;
   const configs = [
-    { 
-      color: 'green', 
+    {
+      color: 'green',
       text: '简单',
       bgClass: 'bg-emerald-50',
       textClass: 'text-emerald-700',
       borderClass: 'border-emerald-200'
     },
-    { 
-      color: 'orange', 
+    {
+      color: 'orange',
       text: '中等',
       bgClass: 'bg-amber-50',
       textClass: 'text-amber-700',
       borderClass: 'border-amber-200'
     },
-    { 
-      color: 'red', 
+    {
+      color: 'red',
       text: '困难',
       bgClass: 'bg-rose-50',
       textClass: 'text-rose-700',
@@ -57,6 +58,9 @@ const difficultyConfig = computed(() => {
 
 // 语言选择
 const selectedLanguage = ref<'cpp' | 'java' | 'python'>('cpp');
+
+// 提交状态
+const submitting = ref(false);
 
 // 语言选项
 const languageOptions = [
@@ -72,13 +76,13 @@ using namespace std;
 
 int main() {
     // 在这里编写你的代码
-    
+
     return 0;
 }`,
   java: `public class Main {
     public static void main(String[] args) {
         // 在这里编写你的代码
-        
+
     }
 }`,
   python: `def main():
@@ -120,26 +124,52 @@ watch(selectedLanguage, (newLang) => {
   if (editor) {
     const currentCode = editor.getValue();
     const templateCode = codeTemplates[newLang];
-    
+
     // 如果当前代码是模板代码，则切换到新语言的模板
     const isTemplateCode = Object.values(codeTemplates).some(
       (template) => currentCode.trim() === template.trim()
     );
-    
+
     if (isTemplateCode || !currentCode.trim()) {
       editor.setValue(templateCode);
     }
-    
+
     // 更新编辑器语言
     monaco.editor.setModelLanguage(editor.getModel()!, monacoLanguageMap[newLang]);
   }
 });
 
-const handleSubmit = () => {
-  const code = editor?.getValue();
-  console.log('提交的代码:', code);
-  console.log('选择的语言:', selectedLanguage.value);
-  // TODO: 添加提交逻辑
+const handleSubmit = async () => {
+  if (!editor) {
+    message.error('编辑器未初始化');
+    return;
+  }
+
+  const code = editor.getValue();
+  if (!code.trim()) {
+    message.warning('请输入代码');
+    return;
+  }
+
+  if (!props.problemData?.id) {
+    message.error('题目信息未加载');
+    return;
+  }
+
+  try {
+    submitting.value = true;
+    const result = await ProblemApi.doProblem({
+      problemId: props.problemData.id,
+      code: code,
+      language: selectedLanguage.value,
+    });
+
+    message.success(`提交成功！`);
+  } catch (error: any) {
+    message.error(error.message || '提交失败，请稍后重试');
+  } finally {
+    submitting.value = false;
+  }
 };
 </script>
 
@@ -155,8 +185,8 @@ const handleSubmit = () => {
           </h1>
         </div>
         <div class="flex items-center gap-3">
-          <span 
-            v-if="props.problemData" 
+          <span
+            v-if="props.problemData"
             :class="[
               'px-3 py-1 rounded-full text-xs font-semibold border',
               difficultyConfig.bgClass,
@@ -189,8 +219,8 @@ const handleSubmit = () => {
         <template v-if="props.problemData">
           <div class="space-y-4">
             <!-- 题目描述卡片 -->
-            <a-card 
-              size="small" 
+            <a-card
+              size="small"
               class="problem-section-card shadow-sm"
               :bordered="true"
             >
@@ -206,8 +236,8 @@ const handleSubmit = () => {
             </a-card>
 
             <!-- 输入描述卡片 -->
-            <a-card 
-              size="small" 
+            <a-card
+              size="small"
               class="problem-section-card shadow-sm"
               :bordered="true"
             >
@@ -223,8 +253,8 @@ const handleSubmit = () => {
             </a-card>
 
             <!-- 输出描述卡片 -->
-            <a-card 
-              size="small" 
+            <a-card
+              size="small"
               class="problem-section-card shadow-sm"
               :bordered="true"
             >
@@ -240,8 +270,8 @@ const handleSubmit = () => {
             </a-card>
 
             <!-- 样例卡片 -->
-            <a-card 
-              size="small" 
+            <a-card
+              size="small"
               class="problem-section-card shadow-sm"
               :bordered="true"
             >
@@ -256,7 +286,7 @@ const handleSubmit = () => {
                 <div class="group">
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-semibold text-gray-600 uppercase tracking-wide">输入</span>
-                    <button 
+                    <button
                       @click="copyToClipboard(props.problemData?.sampleInput || '', '样例输入')"
                       class="flex items-center gap-1.5 px-2.5 py-1 text-xs text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all duration-200"
                     >
@@ -271,7 +301,7 @@ const handleSubmit = () => {
                 <div class="group">
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-semibold text-gray-600 uppercase tracking-wide">输出</span>
-                    <button 
+                    <button
                       @click="copyToClipboard(props.problemData?.sampleOutput || '', '样例输出')"
                       class="flex items-center gap-1.5 px-2.5 py-1 text-xs text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all duration-200"
                     >
@@ -285,9 +315,9 @@ const handleSubmit = () => {
             </a-card>
 
             <!-- 提示卡片 -->
-            <a-card 
+            <a-card
               v-if="props.problemData.hint"
-              size="small" 
+              size="small"
               class="problem-section-card shadow-sm"
               :bordered="true"
             >
@@ -331,13 +361,15 @@ const handleSubmit = () => {
 
       <!-- 提交按钮区域 -->
       <div class="submit-area px-5 py-3.5 border-t border-gray-100 bg-gray-50/50 flex items-center justify-end">
-        <a-button 
-          type="primary" 
-          size="large" 
+        <a-button
+          type="primary"
+          size="large"
+          :loading="submitting"
+          :disabled="submitting"
           @click="handleSubmit"
           class="px-8 h-10 rounded-lg shadow-sm hover:shadow-md transition-all duration-200"
         >
-          <span class="font-medium">提交代码</span>
+          <span class="font-medium">{{ submitting ? '提交中...' : '提交代码' }}</span>
         </a-button>
       </div>
     </div>

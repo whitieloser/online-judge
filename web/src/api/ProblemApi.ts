@@ -1,8 +1,8 @@
 import httpClient from "@/api/client.ts";
-import type {PageResult} from "@/api/Common.ts";
+import type {Id, PageResult} from "@/api/Common.ts";
 import type {
   AddRequest,
-  AdminProblemVO, JudgeCase,
+  AdminProblemVO, ExecuteCodeRequest, JudgeCase,
   ProblemVO,
   SearchByAdminParams,
   SearchParams,
@@ -37,6 +37,11 @@ export const ProblemApi ={
 
   getCase: async (param: string) : Promise<JudgeCase[]> => {
     const {data} = await httpClient.get<JudgeCase[]>(`/admin/problem/get-case`, { params: { id: param } })
+    return data
+  },
+
+  doProblem: async (param: ExecuteCodeRequest): Promise<Id> => {
+    const {data} = await httpClient.post(`/problem/submit`, param)
     return data
   },
 
