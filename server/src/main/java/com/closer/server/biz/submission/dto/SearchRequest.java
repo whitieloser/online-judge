@@ -1,4 +1,4 @@
-package com.closer.server.biz.problem.dto;
+package com.closer.server.biz.submission.dto;
 
 
 import com.closer.server.support.common.PageRequest;
@@ -8,7 +8,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 @Data
-public class SubmissionSearchRequest extends PageRequest implements Serializable {
+public class SearchRequest extends PageRequest implements Serializable {
     @Serial
     private static final long serialVersionUID = 4941723664268167921L;
 

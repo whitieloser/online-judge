@@ -83,9 +83,9 @@ const fetchData = async () => {
     const data = await ProblemApi.search(params as any)
     const records = data?.records ?? []
     tableData.value = decorateRecords(records)
-    pagination.current = data?.pageNumber ?? pagination.current
-    pagination.pageSize = data?.pageSize ?? pagination.pageSize
-    pagination.total = data?.totalRow ?? records.length
+    pagination.current = Number(data?.pageNumber) || pagination.current
+    pagination.pageSize = Number(data?.pageSize) || pagination.pageSize
+    pagination.total = Number(data?.totalRow) || records.length
   } finally {
     loading.value = false
   }
@@ -100,10 +100,7 @@ const handleTableChange = (pag: any) => {
 const handleRowClick = (record: ProblemRecord) => {
   router.push({
     name: 'problemDetail',
-    params: { id: record.id },
-    query: { 
-      problemData: JSON.stringify(record)
-    }
+    params: { id: record.id }
   })
 }
 

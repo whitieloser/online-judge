@@ -1,60 +1,44 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, ref, watch, computed } from 'vue';
+import { onMounted, onBeforeUnmount, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { message } from 'ant-design-vue';
-import { CopyOutlined } from '@ant-design/icons-vue';
 import * as monaco from 'monaco-editor';
 import type { ProblemVO } from '@/api/Problem.ts';
 import { ProblemApi } from '@/api/ProblemApi.ts';
+import InfoTab from './components/InfoTab.vue';
+import SubmissionTab from './components/submissionTab.vue';
 
-// 通过 props 接收路由传递的数据
-interface Props {
+// 通过 props 接收路由参数
+const props = defineProps<{
   id: string;
-  problemData: ProblemVO | null;
-}
+}>();
 
-const props = defineProps<Props>();
+const route = useRoute();
+
+// 题目数据
+const problemData = ref<ProblemVO | null>(null);
+const loading = ref(false);
+
+// 标签页
+const activeTab = ref('info');
 
 const editorContainer = ref<HTMLElement | null>(null);
 let editor: monaco.editor.IStandaloneCodeEditor | null = null;
 
-// 复制功能
-const copyToClipboard = async (text: string, type: string) => {
+// 加载题目数据
+const loadProblemData = async () => {
+  loading.value = true;
   try {
-    await navigator.clipboard.writeText(text);
-    message.success(`${type}已复制到剪贴板`);
-  } catch (err) {
-    message.error('复制失败，请手动复制');
+    const data = await ProblemApi.getProblem(props.id);
+    problemData.value = data;
+    console.log('题目数据加载成功:', data);
+  } catch (error: any) {
+    console.error('加载题目失败:', error);
+    message.error(error.message || '加载题目失败');
+  } finally {
+    loading.value = false;
   }
 };
-
-// 难度标签配置
-const difficultyConfig = computed(() => {
-  const difficulty = props.problemData?.difficulty ?? 0;
-  const configs = [
-    {
-      color: 'green',
-      text: '简单',
-      bgClass: 'bg-emerald-50',
-      textClass: 'text-emerald-700',
-      borderClass: 'border-emerald-200'
-    },
-    {
-      color: 'orange',
-      text: '中等',
-      bgClass: 'bg-amber-50',
-      textClass: 'text-amber-700',
-      borderClass: 'border-amber-200'
-    },
-    {
-      color: 'red',
-      text: '困难',
-      bgClass: 'bg-rose-50',
-      textClass: 'text-rose-700',
-      borderClass: 'border-rose-200'
-    },
-  ];
-  return configs[difficulty] || configs[0];
-});
 
 // 语言选择
 const selectedLanguage = ref<'cpp' | 'java' | 'python'>('cpp');
@@ -100,7 +84,10 @@ const monacoLanguageMap = {
   python: 'python',
 };
 
-onMounted(() => {
+onMounted(async () => {
+  // 加载题目数据
+  await loadProblemData();
+
   // 初始化编辑器
   if (editorContainer.value) {
     editor = monaco.editor.create(editorContainer.value, {
@@ -151,7 +138,7 @@ const handleSubmit = async () => {
     return;
   }
 
-  if (!props.problemData?.id) {
+  if (!problemData.value?.id) {
     message.error('题目信息未加载');
     return;
   }
@@ -159,12 +146,14 @@ const handleSubmit = async () => {
   try {
     submitting.value = true;
     const result = await ProblemApi.doProblem({
-      problemId: props.problemData.id,
+      problemId: problemData.value.id,
       code: code,
       language: selectedLanguage.value,
     });
 
     message.success(`提交成功！`);
+    // 提交成功后切换到提交记录标签页
+    activeTab.value = 'submissions';
   } catch (error: any) {
     message.error(error.message || '提交失败，请稍后重试');
   } finally {
@@ -175,170 +164,16 @@ const handleSubmit = async () => {
 
 <template>
   <div class="w-full h-full flex gap-5 p-5 bg-gray-50/30">
-    <!-- 题目内容卡片 -->
+    <!-- 题目内容卡片 - 使用标签页 -->
     <div class="problem-card w-1/2 h-full flex flex-col bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-      <!-- 标题区域 -->
-      <div class="problem-header px-6 py-5 border-b border-gray-100 bg-gradient-to-r from-white to-gray-50/50">
-        <div class="flex items-center gap-3 mb-3">
-          <h1 class="text-2xl font-bold text-gray-800 leading-tight">
-            {{ props.problemData?.title || '加载中...' }}
-          </h1>
-        </div>
-        <div class="flex items-center gap-3">
-          <span
-            v-if="props.problemData"
-            :class="[
-              'px-3 py-1 rounded-full text-xs font-semibold border',
-              difficultyConfig.bgClass,
-              difficultyConfig.textClass,
-              difficultyConfig.borderClass
-            ]"
-          >
-            {{ difficultyConfig.text }}
-          </span>
-          <!-- 限制条件标签 -->
-          <div class="flex items-center gap-3 ml-auto text-xs">
-            <div class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg border border-blue-100">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span class="font-medium">时间限制：{{ props.problemData?.judgeConfig?.timeLimit || 0 }} ms</span>
-            </div>
-            <div class="flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg border border-purple-100">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
-              </svg>
-              <span class="font-medium">空间限制：{{ props.problemData?.judgeConfig?.memoryLimit || 0 }} MB</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 内容区域 -->
-      <div class="flex-1 overflow-y-auto px-6 py-5 custom-scrollbar">
-        <template v-if="props.problemData">
-          <div class="space-y-4">
-            <!-- 题目描述卡片 -->
-            <a-card
-              size="small"
-              class="problem-section-card shadow-sm"
-              :bordered="true"
-            >
-              <template #title>
-                <div class="flex items-center gap-2">
-                  <span class="w-1 h-4 bg-blue-500 rounded-full"></span>
-                  <span class="text-sm font-semibold text-gray-800">题目描述</span>
-                </div>
-              </template>
-              <div class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
-                {{ props.problemData.description }}
-              </div>
-            </a-card>
-
-            <!-- 输入描述卡片 -->
-            <a-card
-              size="small"
-              class="problem-section-card shadow-sm"
-              :bordered="true"
-            >
-              <template #title>
-                <div class="flex items-center gap-2">
-                  <span class="w-1 h-4 bg-green-500 rounded-full"></span>
-                  <span class="text-sm font-semibold text-gray-800">输入描述</span>
-                </div>
-              </template>
-              <div class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
-                {{ props.problemData.inputDescription }}
-              </div>
-            </a-card>
-
-            <!-- 输出描述卡片 -->
-            <a-card
-              size="small"
-              class="problem-section-card shadow-sm"
-              :bordered="true"
-            >
-              <template #title>
-                <div class="flex items-center gap-2">
-                  <span class="w-1 h-4 bg-orange-500 rounded-full"></span>
-                  <span class="text-sm font-semibold text-gray-800">输出描述</span>
-                </div>
-              </template>
-              <div class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
-                {{ props.problemData.outputDescription }}
-              </div>
-            </a-card>
-
-            <!-- 样例卡片 -->
-            <a-card
-              size="small"
-              class="problem-section-card shadow-sm"
-              :bordered="true"
-            >
-              <template #title>
-                <div class="flex items-center gap-2">
-                  <span class="w-1 h-4 bg-purple-500 rounded-full"></span>
-                  <span class="text-sm font-semibold text-gray-800">样例</span>
-                </div>
-              </template>
-              <div class="space-y-4">
-                <!-- 样例输入 -->
-                <div class="group">
-                  <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold text-gray-600 uppercase tracking-wide">输入</span>
-                    <button
-                      @click="copyToClipboard(props.problemData?.sampleInput || '', '样例输入')"
-                      class="flex items-center gap-1.5 px-2.5 py-1 text-xs text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all duration-200"
-                    >
-                      <CopyOutlined class="text-xs" />
-                      <span>复制</span>
-                    </button>
-                  </div>
-                  <pre class="bg-gradient-to-br from-gray-50 to-gray-100/50 px-4 py-3 rounded-lg border border-gray-200 text-xs font-mono text-gray-800 overflow-x-auto leading-relaxed shadow-sm">{{ props.problemData.sampleInput }}</pre>
-                </div>
-
-                <!-- 样例输出 -->
-                <div class="group">
-                  <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold text-gray-600 uppercase tracking-wide">输出</span>
-                    <button
-                      @click="copyToClipboard(props.problemData?.sampleOutput || '', '样例输出')"
-                      class="flex items-center gap-1.5 px-2.5 py-1 text-xs text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all duration-200"
-                    >
-                      <CopyOutlined class="text-xs" />
-                      <span>复制</span>
-                    </button>
-                  </div>
-                  <pre class="bg-gradient-to-br from-gray-50 to-gray-100/50 px-4 py-3 rounded-lg border border-gray-200 text-xs font-mono text-gray-800 overflow-x-auto leading-relaxed shadow-sm">{{ props.problemData.sampleOutput }}</pre>
-                </div>
-              </div>
-            </a-card>
-
-            <!-- 提示卡片 -->
-            <a-card
-              v-if="props.problemData.hint"
-              size="small"
-              class="problem-section-card shadow-sm"
-              :bordered="true"
-            >
-              <template #title>
-                <div class="flex items-center gap-2">
-                  <span class="w-1 h-4 bg-yellow-500 rounded-full"></span>
-                  <span class="text-sm font-semibold text-gray-800">提示</span>
-                </div>
-              </template>
-              <div class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap bg-yellow-50/30 p-3 rounded-lg">
-                {{ props.problemData.hint }}
-              </div>
-            </a-card>
-          </div>
-        </template>
-        <template v-else>
-          <div class="flex items-center justify-center h-full">
-            <a-spin size="large" tip="加载题目信息..." />
-          </div>
-        </template>
-      </div>
+      <a-tabs v-model:activeKey="activeTab" class="h-full flex flex-col [&_.ant-tabs-nav]:pl-5">
+        <a-tab-pane key="info" tab="题目详情" class="h-full">
+          <InfoTab :problemData="problemData" :loading="loading" />
+        </a-tab-pane>
+        <a-tab-pane key="submissions" tab="提交记录" class="h-full">
+          <SubmissionTab :problemId="props.id" />
+        </a-tab-pane>
+      </a-tabs>
     </div>
 
     <!-- 代码编辑器卡片 -->
@@ -377,53 +212,23 @@ const handleSubmit = async () => {
 </template>
 
 <style scoped>
-/* 自定义滚动条样式 */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+/* Tabs 内容高度样式 */
+:deep(.ant-tabs-content) {
+  height: 100%;
+  overflow: hidden;
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+:deep(.ant-tabs-content-holder) {
+  overflow: hidden;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
-  transition: background 0.2s;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* 平滑滚动 */
-.custom-scrollbar {
-  scroll-behavior: smooth;
-}
-
-/* 代码块字体优化 */
-pre {
-  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+:deep(.ant-tabs-tabpane) {
+  height: 100%;
+  overflow: hidden;
 }
 
 /* 按钮悬浮效果优化 */
 button {
   user-select: none;
-}
-
-/* Section 动画 */
-section {
-  animation: fadeInUp 0.4s ease-out;
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 </style>

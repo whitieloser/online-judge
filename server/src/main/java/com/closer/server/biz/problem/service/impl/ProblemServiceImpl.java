@@ -5,13 +5,11 @@ import com.closer.server.biz.codebox.service.JudgeService;
 import com.closer.server.biz.problem.dto.*;
 import com.closer.server.biz.problem.dto.vo.AdminProblemVO;
 import com.closer.server.biz.problem.dto.vo.ProblemVO;
-import com.closer.server.biz.problem.dto.vo.SubmissionVO;
 import com.closer.server.biz.problem.entity.Submission;
 import com.closer.server.biz.problem.entity.TestCase;
 import com.closer.server.biz.problem.service.SubmissionService;
 import com.closer.server.biz.problem.service.TestCaseService;
 import com.closer.server.biz.problem.validator.ProblemValidator;
-import com.closer.server.mapper.problem.SubmissionMapper;
 import com.closer.server.mapper.problem.TestCaseMapper;
 import com.closer.server.mapper.user.UserStatisticsMapper;
 import com.closer.server.support.exception.ErrorCode;
@@ -156,10 +154,10 @@ public class ProblemServiceImpl extends ServiceImpl<ProblemMapper, Problem>  imp
                 .build();
         submissionService.save(submit);
         //todo 最后取消注
-//        var result = this.mapper.incrementSubmissionCount(problemId);
-//        ThrowUtils.throwIf(!result, ErrorCode.SYSTEM_ERROR,"题目提交次数更新");
-//        var statisticResult = userStatisticsMapper.incrementSubmitCount(userId);
-//        ThrowUtils.throwIf(!statisticResult, ErrorCode.SYSTEM_ERROR,"用户提交次数更新");
+        var result = this.mapper.incrementSubmissionCount(problemId);
+        ThrowUtils.throwIf(!result, ErrorCode.SYSTEM_ERROR,"题目提交次数更新失败");
+        var statisticResult = userStatisticsMapper.incrementSubmitCount(userId);
+        ThrowUtils.throwIf(!statisticResult, ErrorCode.SYSTEM_ERROR,"用户提交次数更新失败");
         var questionSubmitId = submit.getId();
         CompletableFuture.runAsync(() -> {
             judgeService.doJudge(questionSubmitId,problemId,code,language);
@@ -174,5 +172,11 @@ public class ProblemServiceImpl extends ServiceImpl<ProblemMapper, Problem>  imp
         var list = caseService.getById(CaseId).getTestCase();
         ThrowUtils.throwIf(list == null, ErrorCode.SYSTEM_ERROR,"测试样例数据库操作失败");
         return gson.fromJson(list, new com.google.gson.reflect.TypeToken<List<JudgeCase>>(){}.getType());
+    }
+
+    @Override
+    public ProblemVO get(Long id) {
+        validator.validateExitProblem(id);
+        return this.mapper.getProblemVO(id);
     }
 }

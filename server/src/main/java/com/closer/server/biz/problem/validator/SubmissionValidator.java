@@ -1,12 +1,11 @@
 package com.closer.server.biz.problem.validator;
 
-import com.closer.server.biz.problem.dto.SubmissionSearchRequest;
+import com.closer.server.biz.submission.dto.SearchRequest;
 import com.closer.server.biz.problem.enums.LanguageEnum;
 import com.closer.server.mapper.problem.ProblemMapper;
 import com.closer.server.mapper.user.UserMapper;
 import com.closer.server.support.exception.ErrorCode;
 import com.closer.server.support.exception.ThrowUtils;
-import com.mybatisflex.core.paginate.Page;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -25,7 +24,7 @@ public class SubmissionValidator {
      * 查询提交题目参数
      * @param params 查询提交题目参数
      */
-    public void validate(SubmissionSearchRequest params) {
+    public void validate(SearchRequest params) {
         if (params.getProblemId() != null){
             ThrowUtils.throwIf(params.getProblemId()<=0, ErrorCode.PARAMS_ERROR, "题目ID不能小于0");
             var question = problemMapper.selectOneById(params.getProblemId());

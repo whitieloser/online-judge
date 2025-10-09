@@ -1,8 +1,8 @@
 package com.closer.server.api;
 
 
-import com.closer.server.biz.problem.dto.SubmissionSearchRequest;
-import com.closer.server.biz.problem.dto.vo.SubmissionVO;
+import com.closer.server.biz.submission.dto.SearchRequest;
+import com.closer.server.biz.submission.dto.vo.SubmissionVO;
 import com.closer.server.biz.problem.service.SubmissionService;
 import com.closer.server.support.common.BaseResponse;
 import com.closer.server.support.common.ResultUtils;
@@ -23,7 +23,7 @@ public class SubmissionController {
     }
 
     @PostMapping("/search")
-    public BaseResponse<Page<SubmissionVO>> search(@RequestBody SubmissionSearchRequest params) {
+    public BaseResponse<Page<SubmissionVO>> search(@RequestBody SearchRequest params) {
         var list = submissionService.search(params);
         return ResultUtils.success(list);
     }

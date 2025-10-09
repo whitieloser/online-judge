@@ -1,4 +1,4 @@
-package com.closer.server.biz.problem.dto.vo;
+package com.closer.server.biz.submission.dto.vo;
 
 
 import com.closer.server.biz.codebox.dto.JudgeInfo;
@@ -19,9 +19,9 @@ public class SubmissionVO implements Serializable {
     private static final long serialVersionUID = 3596324165207888092L;
 
     /**
-     * 题目ID
+     * 题目标题
      */
-    private Long problemId;
+    private String title;
 
     /**
      * 提交用户ID

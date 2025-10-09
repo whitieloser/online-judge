@@ -25,13 +25,10 @@ const router = createRouter({
       component: () => import('../views/pages/problem/QuestionBankPage.vue'),
     },
     {
-      path: '/problem/:id',
+      path: '/problem/detail/:id',
       name: 'problemDetail',
       component: () => import('../views/pages/problem/QuestionInfoPage.vue'),
-      props: (route) => ({
-        id: route.params.id,
-        problemData: route.query.problemData ? JSON.parse(route.query.problemData as string) : null
-      })
+      props: true
     },
     {
       path: '/assessment',

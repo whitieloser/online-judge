@@ -1,7 +1,7 @@
 package com.closer.server.biz.problem.service.impl;
 
-import com.closer.server.biz.problem.dto.SubmissionSearchRequest;
-import com.closer.server.biz.problem.dto.vo.SubmissionVO;
+import com.closer.server.biz.submission.dto.SearchRequest;
+import com.closer.server.biz.submission.dto.vo.SubmissionVO;
 import com.closer.server.biz.problem.validator.SubmissionValidator;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -25,7 +25,7 @@ public class SubmissionServiceImpl extends ServiceImpl<SubmissionMapper, Submiss
     }
 
     @Override
-    public Page<SubmissionVO> search(SubmissionSearchRequest params) {
+    public Page<SubmissionVO> search(SearchRequest params) {
         validator.validate(params);
         return this.mapper.search( params);
     }

@@ -3,7 +3,6 @@ package com.closer.server.biz.problem.service;
 import com.closer.server.biz.problem.dto.*;
 import com.closer.server.biz.problem.dto.vo.AdminProblemVO;
 import com.closer.server.biz.problem.dto.vo.ProblemVO;
-import com.closer.server.biz.problem.dto.vo.SubmissionVO;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.service.IService;
 import com.closer.server.biz.problem.entity.Problem;
@@ -69,4 +68,6 @@ public interface ProblemService extends IService<Problem> {
      * @return 用例列表
      */
     List<JudgeCase> getCase(Long id);
+
+    ProblemVO get(Long id);
 }

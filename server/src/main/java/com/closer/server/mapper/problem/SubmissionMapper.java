@@ -1,8 +1,7 @@
 package com.closer.server.mapper.problem;
 
-import com.closer.server.biz.problem.dto.SubmissionSearchRequest;
-import com.closer.server.biz.problem.dto.vo.AdminProblemVO;
-import com.closer.server.biz.problem.dto.vo.SubmissionVO;
+import com.closer.server.biz.submission.dto.SearchRequest;
+import com.closer.server.biz.submission.dto.vo.SubmissionVO;
 import com.closer.server.support.sql.QueryWrapperHelper;
 import com.mybatisflex.core.BaseMapper;
 import com.closer.server.biz.problem.entity.Submission;
@@ -44,10 +43,16 @@ public interface SubmissionMapper extends BaseMapper<Submission> {
                 .update();
     }
 
-    default Page<SubmissionVO> search(SubmissionSearchRequest  params){
+    /**
+     * 搜索提交记录
+     * @param params 搜索参数
+     * @return 提交记录
+     */
+    default Page<SubmissionVO> search(SearchRequest params){
         var queryWrapper = QueryWrapper.create()
-                .select("submission.*")
+                .select("submission.*","problem.title")
                 .from("submission")
+                .leftJoin("problem").on("submission.problem_id = problem.id")
                 .orderBy("submission.create_time desc");
         QueryWrapperHelper.eqIfPresent(queryWrapper,params.getProblemId(), "submission.problem_id");
         QueryWrapperHelper.eqIfPresent(queryWrapper,params.getUserId(), "submission.user_id");

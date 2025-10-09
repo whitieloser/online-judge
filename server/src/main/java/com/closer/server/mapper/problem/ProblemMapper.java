@@ -78,4 +78,13 @@ public interface ProblemMapper extends BaseMapper<Problem> {
         return selectOneByQuery(queryWrapper).getJudgeConfig();
     }
 
+    default ProblemVO getProblemVO(Long problemId){
+        var queryWrapper = QueryWrapper.create()
+                .select("problem.id","problem.title", "problem.description", "problem.difficulty",
+                        "problem.judge_config", "problem.input_description", "problem.output_description",
+                        "problem.sample_input", "problem.sample_output", "problem.hint", "problem.submission_count", "problem.accepted_count")
+                .from("problem")
+                .eq(Problem::getId, problemId);
+        return selectOneByQueryAs(queryWrapper, ProblemVO.class);
+     }
 }
