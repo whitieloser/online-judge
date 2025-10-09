@@ -234,6 +234,10 @@ public class ProblemValidator {
         ThrowUtils.throwIf(user == null, ErrorCode.PARAMS_ERROR, "用户不存在");
     }
 
+    /**
+     * 验证题目是否存在
+     * @param problemId 题目ID
+     */
     public void validateExitProblem(Long problemId){
         ThrowUtils.throwIf(problemId == null, ErrorCode.PARAMS_ERROR, "题目ID不能为空");
         ThrowUtils.throwIf(problemId<=0, ErrorCode.PARAMS_ERROR, "题目ID不能小于0");

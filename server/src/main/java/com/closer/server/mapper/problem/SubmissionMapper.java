@@ -1,7 +1,13 @@
 package com.closer.server.mapper.problem;
 
+import com.closer.server.biz.problem.dto.SubmissionSearchRequest;
+import com.closer.server.biz.problem.dto.vo.AdminProblemVO;
+import com.closer.server.biz.problem.dto.vo.SubmissionVO;
+import com.closer.server.support.sql.QueryWrapperHelper;
 import com.mybatisflex.core.BaseMapper;
 import com.closer.server.biz.problem.entity.Submission;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.update.UpdateChain;
 
 /**
@@ -25,10 +31,27 @@ public interface SubmissionMapper extends BaseMapper<Submission> {
                 .update();
     }
 
+    /**
+     * 更新结果
+     * @param questionSubmitId 提交记录ID
+     * @param JudgeInfo 判题信息
+     * @return 提交结果
+     */
     default boolean updateJudgeInfo(Long questionSubmitId, String JudgeInfo){
         return UpdateChain.of(Submission.class)
                 .set(Submission::getJudgeInfo, JudgeInfo)
                 .where(Submission::getId).eq(questionSubmitId)
                 .update();
+    }
+
+    default Page<SubmissionVO> search(SubmissionSearchRequest  params){
+        var queryWrapper = QueryWrapper.create()
+                .select("submission.*")
+                .from("submission")
+                .orderBy("submission.create_time desc");
+        QueryWrapperHelper.eqIfPresent(queryWrapper,params.getProblemId(), "submission.problem_id");
+        QueryWrapperHelper.eqIfPresent(queryWrapper,params.getUserId(), "submission.user_id");
+        QueryWrapperHelper.eqIfPresent(queryWrapper,params.getLanguage(), "submission.language");
+        return paginateAs(params.getPageNumber(), params.getPageSize(),queryWrapper, SubmissionVO.class);
     }
 }
