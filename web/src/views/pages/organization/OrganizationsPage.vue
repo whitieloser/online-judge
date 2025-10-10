@@ -3,7 +3,7 @@
 </script>
 
 <template>
-题库页面
+组织页面
 </template>
 
 <style scoped>

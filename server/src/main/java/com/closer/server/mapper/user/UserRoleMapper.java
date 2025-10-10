@@ -1,4 +1,4 @@
-package com.closer.server.mapper;
+package com.closer.server.mapper.user;
 
 import com.closer.server.biz.user.entity.UserRole;
 import com.mybatisflex.core.BaseMapper;

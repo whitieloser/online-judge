@@ -20,7 +20,7 @@ export interface UpdateUserLoginParams{
   email: string | null;
 }
 
-export interface searchParams{
+export interface SearchParams{
   id: string | null;
   account: string | null;
   gender: number | null;
