@@ -3,7 +3,7 @@ package com.closer.server.biz.user.service.impl;
 
 import com.closer.server.biz.user.entity.UserRole;
 import com.closer.server.biz.user.service.UserRoleService;
-import com.closer.server.mapper.UserRoleMapper;
+import com.closer.server.mapper.user.UserRoleMapper;
 import com.closer.server.support.exception.ErrorCode;
 import com.closer.server.support.exception.ThrowUtils;
 import com.mybatisflex.spring.service.impl.ServiceImpl;

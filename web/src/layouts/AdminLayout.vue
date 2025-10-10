@@ -6,8 +6,8 @@ import AdminHeader from '../components/AdminHeader.vue'
 </script>
 
 <template>
-  <div class="w-full min-h-screen bg-white">
-    <a-layout class="mx-auto min-h-screen flex flex-col">
+  <div class="w-full h-screen bg-white overflow-hidden">
+    <a-layout class="mx-auto h-full">
       <a-layout-sider v-model:collapsed="collapsed" :trigger="null" collapsible :style="{ backgroundColor: '#ffffff'}">
         <div class=" flex items-center ml-4" >
           <img src="/src/assets/imgs/logo.png" alt="网站图标" class="w-14 h-14 mr-2">
@@ -15,12 +15,12 @@ import AdminHeader from '../components/AdminHeader.vue'
         </div>
         <LeftMenu />
       </a-layout-sider>
-      <a-layout>
+      <a-layout class="flex flex-col h-full">
         <a-layout-header style="background: #fff; padding: 0">
           <AdminHeader :collapsed="collapsed" @toggle-collapsed="collapsed = !collapsed" />
         </a-layout-header>
         <a-layout-content
-          :style="{ margin: '24px 16px', padding: '24px', background: '#fff', minHeight: '280px' }"
+          :style="{ margin: '24px 16px', overflow: 'hidden', flex: 1 }"
         >
          <router-view />
         </a-layout-content>

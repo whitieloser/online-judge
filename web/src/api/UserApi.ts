@@ -1,5 +1,5 @@
 
-import type {AdminUpdateParams, searchParams, UpdateUserLoginParams, UserVO} from "@/api/User.ts";
+import type {AdminUpdateParams, SearchParams, UpdateUserLoginParams, UserVO} from "@/api/User.ts";
 import type { PageResult } from '@/api/Common.ts'
 import httpClient from '@/api/client.ts'
 
@@ -12,7 +12,7 @@ export const UserApi ={
     const {data} = await httpClient.post(`/user/update-login`, params)
     return data
   },
-  search: async (param:searchParams) : Promise<PageResult<UserVO>> => {
+  search: async (param:SearchParams) : Promise<PageResult<UserVO>> => {
     const {data} = await httpClient.post<PageResult<UserVO>>(`/user/search`, param)
     return data
   },

@@ -5,7 +5,7 @@ import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.util.StrUtil;
 import com.closer.server.biz.user.dto.SearchRequest;
 import com.closer.server.biz.user.enums.UserRoleEnum;
-import com.closer.server.mapper.UserMapper;
+import com.closer.server.mapper.user.UserMapper;
 import com.closer.server.support.exception.ErrorCode;
 import com.closer.server.support.exception.ThrowUtils;
 import org.springframework.stereotype.Component;

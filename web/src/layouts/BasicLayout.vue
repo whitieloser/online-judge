@@ -2,6 +2,12 @@
 import BasicHeader from "@/components/BasicHeader.vue";
 import GlobalFooter from "@/components/GlobalFooter.vue";
 import bgImage from "@/assets/imgs/Background.png";
+import { useRoute } from "vue-router";
+import { computed } from "vue";
+
+const route = useRoute();
+const hideFooter = computed(() => route.name === 'problemDetail');
+const isProblemDetailPage = computed(() => route.name === 'problemDetail');
 </script>
 
 <template>
@@ -11,12 +17,13 @@ import bgImage from "@/assets/imgs/Background.png";
         <BasicHeader />
       </a-layout-header>
       <a-layout-content
-        class="flex-1 bg-no-repeat bg-cover bg-center"
-        :style="{ backgroundImage: `url(${bgImage})` }"
+        class="flex-1 h-0"
+        :class="isProblemDetailPage ? '' : 'bg-no-repeat bg-center'"
+        :style="isProblemDetailPage ? {} : { backgroundImage: `url(${bgImage})`, backgroundSize: '100% 100%' }"
       >
-        <router-view/>
+        <router-view :class="isProblemDetailPage ? 'h-full' : ''"/>
       </a-layout-content>
-      <a-layout-footer class=" relative z-10" :style="{ backgroundColor: '#ffffff', boxShadow: '2px -1px 2px 2px rgba(0,0,0,0.2)' }">
+      <a-layout-footer v-if="!hideFooter" class=" relative z-10" :style="{ backgroundColor: '#ffffff', boxShadow: '2px -1px 2px 2px rgba(0,0,0,0.2)' }">
         <GlobalFooter/>
       </a-layout-footer>
     </a-layout>

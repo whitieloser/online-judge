@@ -1,4 +1,4 @@
-package com.closer.server.mapper;
+package com.closer.server.mapper.user;
 
 import com.closer.server.biz.user.dto.SearchRequest;
 import com.closer.server.biz.user.dto.vo.UserVO;

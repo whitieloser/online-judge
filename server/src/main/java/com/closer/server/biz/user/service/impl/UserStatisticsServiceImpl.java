@@ -4,7 +4,7 @@ import com.closer.server.support.exception.ErrorCode;
 import com.closer.server.support.exception.ThrowUtils;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import com.closer.server.biz.user.entity.UserStatistics;
-import com.closer.server.mapper.UserStatisticsMapper;
+import com.closer.server.mapper.user.UserStatisticsMapper;
 import com.closer.server.biz.user.service.UserStatisticsService;
 import org.springframework.stereotype.Service;
 

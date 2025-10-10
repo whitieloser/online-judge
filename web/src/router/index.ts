@@ -22,7 +22,13 @@ const router = createRouter({
     {
       path: '/questionBank',
       name: 'questionBank',
-      component: () => import('../views/pages/QuestionBankPage.vue'),
+      component: () => import('../views/pages/problem/QuestionBankPage.vue'),
+    },
+    {
+      path: '/problem/detail/:id',
+      name: 'problemDetail',
+      component: () => import('../views/pages/problem/QuestionInfoPage.vue'),
+      props: true
     },
     {
       path: '/assessment',
@@ -54,6 +60,24 @@ const router = createRouter({
       path: '/admin/user',
       name: 'UserManage',
       component: () => import('../views/admin/user/UserManage.vue'),
+      meta: { requiresAdmin: true },
+    },
+    {
+      path: '/admin/problem',
+      name: 'ProblemManage',
+      component: () => import('../views/admin/problem/ProblemManage.vue'),
+      meta: { requiresAdmin: true },
+    },
+    {
+      path: '/admin/problem/add',
+      name: 'ProblemAdd',
+      component: () => import('../views/admin/problem/components/AddDialog.vue'),
+      meta: { requiresAdmin: true },
+    },
+    {
+      path: '/admin/problem/edit/:id',
+      name: 'ProblemEdit',
+      component: () => import('../views/admin/problem/components/UpdateDialog.vue'),
       meta: { requiresAdmin: true },
     },
   ],

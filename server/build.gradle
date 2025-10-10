@@ -36,6 +36,9 @@ dependencies {
 	implementation 'com.mybatis-flex:mybatis-flex-spring-boot3-starter:1.11.1'
 	implementation 'com.mybatis-flex:mybatis-flex-codegen:1.11.0'
 	implementation 'com.zaxxer:HikariCP'
+	// https://mvnrepository.com/artifact/com.google.code.gson/gson
+	implementation("com.google.code.gson:gson:2.10.1")
+	implementation 'com.alibaba.fastjson2:fastjson2:2.0.26'
 	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	runtimeOnly 'com.mysql:mysql-connector-j'

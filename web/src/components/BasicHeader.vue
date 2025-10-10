@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import {computed, h, ref} from 'vue';
-import { HomeOutlined,BarsOutlined, ProjectOutlined, DatabaseOutlined, AppstoreOutlined,UserOutlined,LogoutOutlined } from '@ant-design/icons-vue';
+import { HomeOutlined,BarsOutlined, ProjectOutlined, DatabaseOutlined, AppstoreOutlined,UserOutlined,LogoutOutlined, ArrowLeftOutlined } from '@ant-design/icons-vue';
 import type { MenuProps } from 'ant-design-vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import {useLayoutsStore} from "@/stores/LayoutsState.ts";
 import {storeToRefs} from "pinia";
 import {useUserInfoStore} from "@/stores/UserInfo.ts";
 const router = useRouter();
+const route = useRoute();
 const current = ref<string[]>(['home']);
 const layoutStore = useLayoutsStore();
 const { state } = storeToRefs(layoutStore);
 const userStore = useUserInfoStore();
+
+// 判断是否在题目详情页
+const isProblemDetailPage = computed(() => route.name === 'problemDetail');
 
 const userInfo = computed(() => userStore.currentUser);
 const isAdmin = computed(() => userStore.isAdmin());
@@ -78,9 +82,28 @@ const handleMenuClick: MenuProps['onClick'] = e => {
     router.push('personal')
   }
 };
+
+// 返回题库
+const backToQuestionBank = () => {
+  router.push({ name: 'questionBank' });
+};
 </script>
 <template>
-  <div class="mx-auto w-[1080px] flex">
+  <!-- 题目详情页的简化版 Header -->
+  <div v-if="isProblemDetailPage" class="w-full h-full px-6 flex items-center gap-4">
+    <img src="/src/assets/imgs/logo.png" alt="网站图标" class="w-12 h-12">
+    <a-button 
+      type="text" 
+      @click="backToQuestionBank"
+      class="flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg transition-all duration-200"
+    >
+      <ArrowLeftOutlined class="text-base" />
+      <span class="font-medium">返回题库</span>
+    </a-button>
+  </div>
+
+  <!-- 常规页面的完整 Header -->
+  <div v-else class="mx-auto w-[1080px] flex">
       <a-col :span="4" class=" flex items-center">
         <img src="/src/assets/imgs/logo.png" alt="网站图标" class="w-14 h-14 mr-2">
         <h1 class="h-14 text-base  pt-6">HZIEE OJ</h1>
