@@ -46,6 +46,11 @@ const router = createRouter({
       component: () => import('../views/pages/user/CenterPage.vue'),
     },
     {
+      path: '/organization',
+      name: 'organization',
+      component: () => import('../views/pages/organization/OrganizationsPage.vue'),
+    },
+    {
       path: '/user/edit/:userId?',
       name: 'userEdit',
       component: () => import('../views/pages/user/EditPage.vue'),
