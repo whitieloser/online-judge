@@ -46,6 +46,11 @@ const router = createRouter({
       component: () => import('../views/pages/user/CenterPage.vue'),
     },
     {
+      path: '/organization',
+      name: 'organization',
+      component: () => import('../views/pages/organization/OrganizationsPage.vue'),
+    },
+    {
       path: '/user/edit/:userId?',
       name: 'userEdit',
       component: () => import('../views/pages/user/EditPage.vue'),
@@ -78,6 +83,12 @@ const router = createRouter({
       path: '/admin/problem/edit/:id',
       name: 'ProblemEdit',
       component: () => import('../views/admin/problem/components/UpdateDialog.vue'),
+      meta: { requiresAdmin: true },
+    },
+    {
+      path: '/admin/organization',
+      name: 'OrganizationManage',
+      component: () => import('../views/admin/organization/OrganizationManage.vue'),
       meta: { requiresAdmin: true },
     },
   ],

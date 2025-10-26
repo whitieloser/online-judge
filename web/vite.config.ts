@@ -10,9 +10,6 @@ export default defineConfig({
   plugins: [
     vue(),
     vueDevTools(),
-    monacoEditorPlugin({
-      languageWorkers: ['editorWorkerService', 'typescript', 'json', 'html', 'css']
-    }),
   ],
   css: {
     postcss: './postcss.config.js',

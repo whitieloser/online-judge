@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import {computed, h, ref} from 'vue';
-import { HomeOutlined,BarsOutlined, ProjectOutlined, DatabaseOutlined, AppstoreOutlined,UserOutlined,LogoutOutlined, ArrowLeftOutlined } from '@ant-design/icons-vue';
+import {
+  HomeOutlined,
+  BarsOutlined,
+  ProjectOutlined,
+  DatabaseOutlined,
+  AppstoreOutlined,
+  UserOutlined,
+  LogoutOutlined,
+  ArrowLeftOutlined,
+  TeamOutlined
+} from '@ant-design/icons-vue';
 import type { MenuProps } from 'ant-design-vue';
 import { useRouter, useRoute } from 'vue-router';
 import {useLayoutsStore} from "@/stores/LayoutsState.ts";
@@ -44,6 +54,12 @@ const items = computed<MenuProps['items']>(() => {
       icon: () => h(BarsOutlined),
       label: '排行榜',
       title: '排行榜',
+    },
+    {
+      key: 'organization',
+      icon: () => h(TeamOutlined),
+      label: '组织',
+      title: '组织',
     },
   ]
 
@@ -92,8 +108,8 @@ const backToQuestionBank = () => {
   <!-- 题目详情页的简化版 Header -->
   <div v-if="isProblemDetailPage" class="w-full h-full px-6 flex items-center gap-4">
     <img src="/src/assets/imgs/logo.png" alt="网站图标" class="w-12 h-12">
-    <a-button 
-      type="text" 
+    <a-button
+      type="text"
       @click="backToQuestionBank"
       class="flex items-center gap-2 text-gray-700 hover:text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg transition-all duration-200"
     >

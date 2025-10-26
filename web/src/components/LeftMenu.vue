@@ -28,6 +28,10 @@ function onMenuClick(info: { key: string }) {
       <user-outlined />
       <span>题目管理</span>
     </a-menu-item>
+    <a-menu-item key="OrganizationManage">
+      <user-outlined />
+      <span>组织管理</span>
+    </a-menu-item>
 
   </a-menu>
 </template>
