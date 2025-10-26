@@ -85,6 +85,12 @@ const router = createRouter({
       component: () => import('../views/admin/problem/components/UpdateDialog.vue'),
       meta: { requiresAdmin: true },
     },
+    {
+      path: '/admin/organization',
+      name: 'OrganizationManage',
+      component: () => import('../views/admin/organization/OrganizationManage.vue'),
+      meta: { requiresAdmin: true },
+    },
   ],
 })
 

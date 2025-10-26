@@ -22,19 +22,6 @@ public class OrganizationController {
     public OrganizationController(OrganizationService organizationService) {
         this.organizationService = organizationService;
     }
-    @PostMapping("/leave")
-    public BaseResponse<Boolean> leave(@RequestBody LeaveRequest params){
-
-        var result = organizationService.leave(params);
-        return ResultUtils.success(result);
-    }
-
-    @PostMapping("/join")
-    public BaseResponse<Boolean> join(@RequestBody JoinRequest params){
-
-        var result = organizationService.join(params);
-        return ResultUtils.success(result);
-    }
 
     @PostMapping("/search")
     public BaseResponse<Page<OrganizationVO>> search(@RequestBody SearchRequest params){

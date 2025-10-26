@@ -56,4 +56,18 @@ public interface OrganizationMapper extends BaseMapper<Organization> {
                 QueryWrapperHelper.likeIfPresent(queryWrapper, params.getStatus(), "organization.status");
         return paginateAs(params.getPageNumber(), params.getPageSize(),queryWrapper, OrganizationVO.class);
     }
+
+    default boolean updateAddMemberCounts(Long organizationId) {
+        return UpdateChain.of(Organization.class)
+                .setRaw(Organization::getCurrentMembers,"current_members + 1")
+                .where(Organization::getId).eq(organizationId)
+                .update();
+    }
+
+    default boolean updateRemoveMemberCounts(Long organizationId) {
+        return UpdateChain.of(Organization.class)
+                .setRaw(Organization::getCurrentMembers,"current_members - 1")
+                .where(Organization::getId).eq(organizationId)
+                .update();
+    }
 }

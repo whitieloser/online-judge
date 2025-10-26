@@ -1,6 +1,8 @@
 package com.closer.server.api.admin;
 
 import com.closer.server.biz.organization.dto.CreateRequest;
+import com.closer.server.biz.organization.dto.JoinRequest;
+import com.closer.server.biz.organization.dto.LeaveRequest;
 import com.closer.server.biz.organization.dto.UpdateRequest;
 import com.closer.server.support.common.BaseResponse;
 import com.closer.server.support.common.ResultUtils;
@@ -29,6 +31,20 @@ public class AdminOrganizationController {
     public BaseResponse<Long> create(@RequestBody CreateRequest params){
 
         var result = organizationService.create(params);
+        return ResultUtils.success(result);
+    }
+
+    @PostMapping("/leave")
+    public BaseResponse<Boolean> leave(@RequestBody LeaveRequest params){
+
+        var result = organizationService.leave(params);
+        return ResultUtils.success(result);
+    }
+
+    @PostMapping("/join")
+    public BaseResponse<Boolean> join(@RequestBody JoinRequest params){
+
+        var result = organizationService.join(params);
         return ResultUtils.success(result);
     }
 

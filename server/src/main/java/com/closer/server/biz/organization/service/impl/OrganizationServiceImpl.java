@@ -67,6 +67,8 @@ public class OrganizationServiceImpl extends ServiceImpl<OrganizationMapper, Org
     @Transactional
     public boolean leave(LeaveRequest params) {
         validator.validate(params);
+        var countsResult = this.mapper.updateRemoveMemberCounts(params.getOrganizationId());
+        ThrowUtils.throwIf(!countsResult, ErrorCode.OPERATION_ERROR,"更新组织成员数失败");
         if(memberService.getMemberCounts(params.getOrganizationId())>1){
             var memberResult = memberService.removeById(memberService.getId(params.getId()));
             ThrowUtils.throwIf(!memberResult, ErrorCode.OPERATION_ERROR,"删除组织成员失败");
@@ -85,6 +87,7 @@ public class OrganizationServiceImpl extends ServiceImpl<OrganizationMapper, Org
     }
 
     @Override
+    @Transactional
     public boolean join(JoinRequest params) {
         validator.validate(params);
         var member = OrganizationMember.builder()
@@ -93,6 +96,8 @@ public class OrganizationServiceImpl extends ServiceImpl<OrganizationMapper, Org
                 .build();
         var result = memberService.save(member);
         ThrowUtils.throwIf(!result, ErrorCode.OPERATION_ERROR,"添加组织成员失败");
+        var countsResult = this.mapper.updateAddMemberCounts(params.getOrganizationId());
+        ThrowUtils.throwIf(!countsResult, ErrorCode.OPERATION_ERROR,"更新组织成员数失败");
         return true;
     }
 
